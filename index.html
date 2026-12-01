@@ -124,7 +124,7 @@
         <div class="w-full lg:w-1/2 flex items-center justify-center bg-white p-6 sm:p-10">
             <div class="w-full max-w-md anim-slide-up">
                 <div class="flex flex-col items-center mb-6 lg:hidden text-center">
-                    <img src="logo unesa coy.png" alt="Logo Universitas Negeri Surabaya" width="72" height="72" fetchpriority="high" class="w-18 h-18 object-contain mb-2">
+                    <img src="logo unesa coy.png" alt="Logo Universitas Negeri Surabaya" width="72" height="72" fetchpriority="high" class="w-[72px] h-[72px] object-contain mb-2">
                     <p class="text-sm font-bold text-slate-900">PantauDos UNESA</p>
                     <p class="text-xs text-slate-600">S1 Sistem Informasi 2025 C</p>
                 </div>
@@ -264,7 +264,7 @@
                         <span aria-hidden="true">&#10005;</span>
                     </button>
 
-                    <div x-show="searchQuery.trim().length >= 2" x-transition class="absolute top-13 left-0 w-full bg-white rounded-xl shadow-lg border border-slate-200 z-50 overflow-hidden max-h-96 overflow-y-auto custom-scrollbar mt-1">
+                    <div x-show="searchQuery.trim().length >= 2" x-transition class="absolute top-full left-0 w-full bg-white rounded-xl shadow-lg border border-slate-200 z-50 overflow-hidden max-h-96 overflow-y-auto custom-scrollbar mt-1">
                         <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex justify-between items-center text-xs font-bold text-slate-700">
                             <span>Hasil Pencarian</span>
                             <span class="text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md" x-text="liveSearchResults.length + ' Ditemukan'"></span>
@@ -789,7 +789,7 @@
                                     <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
                                         <div class="flex items-center gap-2">
                                             <h3 class="font-bold text-slate-900 text-sm" x-text="dayName"></h3>
-                                            <span class="text-xs font-medium text-slate-600" x-text="'(' + getDailySksLoad(dayName) + ' SKS Aktif)'"></span>
+                                            <span class="text-xs font-medium text-slate-600" x-text="'(' + getDailySksLoad(dayName, null, scheduleView) + (scheduleView === 'master' ? ' SKS Reguler)' : ' SKS Aktif)')"></span>
                                         </div>
                                         <span class="text-xs font-bold px-2.5 py-0.5 rounded-md" :class="getSchedulesByDay(dayName).length > 0 ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-slate-100 text-slate-600'" x-text="getSchedulesByDay(dayName).length + ' Kelas'"></span>
                                     </div>

@@ -33,11 +33,14 @@ const sentH30Tracker = new Set();
 const sentLateGraceTracker = new Set();
 const pollVoterChoices = new Map(); // Map<pollId, Map<voterJid, 'opt1' | 'opt2' | 'reject'>>
 
-// 2. SETUP CLIENT WHATSAPP (OPTIMIZED FOR LOW MEMORY & MACOS/LINUX)
+// 2. SETUP CLIENT WHATSAPP (KOMPATIBEL MACOS & TERMUX/LINUX)
+const isCustomChromium = Boolean(process.env.PUPPETEER_EXECUTABLE_PATH);
 const client = new Client({
     authStrategy: new LocalAuth(),
     puppeteer: {
         headless: true,
+        ...(isCustomChromium ? { executablePath: process.env.PUPPETEER_EXECUTABLE_PATH } : {}),
+        protocolTimeout: 120000,
         args: [
             '--no-sandbox',
             '--disable-setuid-sandbox',
@@ -45,9 +48,14 @@ const client = new Client({
             '--disable-accelerated-2d-canvas',
             '--no-first-run',
             '--no-zygote',
-            '--disable-gpu'
+            '--disable-gpu',
+            ...(isCustomChromium ? ['--single-process'] : [])
         ]
     }
+});
+
+client.on('loading_screen', (percent, message) => {
+    console.log(`⏳ Loading WA: ${percent}% - ${message}`);
 });
 
 client.on('qr', (qr) => {
@@ -603,10 +611,10 @@ app.post('/send-poll', async (req, res) => {
 });
 
 // =================================================================
-// 7. INISIALISASI PORT DINAMIS (RENDER/CLOUD)
+// 7. INISIALISASI PORT DINAMIS (IPv4 0.0.0.0)
 // =================================================================
-const PORT = process.env.PORT || 3000; // UDAH DIUBAH DINAMIS
-app.listen(PORT, () => {
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Server API WA berjalan di port ${PORT}`);
 });
 

@@ -115,10 +115,10 @@ window.pantaudos = function () {
         },
 
         async init() {
+            await this.checkCurrentSession();
             this.loadLocalStorageStates();
             await Promise.all([
                 this.loadAllData(),
-                this.checkCurrentSession(),
                 this.checkBotStatus(),
                 this.fetchNationalHolidays()
             ]);
@@ -128,6 +128,11 @@ window.pantaudos = function () {
                 this.checkBotStatus();
                 this.currentTimeTick = Date.now();
             }, 15000);
+        },
+
+        getStorageKey(baseKey) {
+            const emailKey = (this.currentUserEmail || 'guest').toLowerCase().trim();
+            return `${baseKey}_${emailKey}`;
         },
 
         handleGlobalKeydown(event) {
@@ -193,9 +198,9 @@ window.pantaudos = function () {
 
         loadLocalStorageStates() {
             try {
-                this.completedTasks = JSON.parse(localStorage.getItem('pd_done_tasks')) || [];
-                this.hasUserVoted = JSON.parse(localStorage.getItem('pd_has_voted')) || {};
-                this.attendedClasses = JSON.parse(localStorage.getItem('pd_attended_classes')) || {};
+                this.completedTasks = JSON.parse(localStorage.getItem(this.getStorageKey('pd_done_tasks'))) || [];
+                this.hasUserVoted = JSON.parse(localStorage.getItem(this.getStorageKey('pd_has_voted'))) || {};
+                this.attendedClasses = JSON.parse(localStorage.getItem(this.getStorageKey('pd_attended_classes'))) || {};
             } catch (e) {
                 this.completedTasks = [];
                 this.hasUserVoted = {};
@@ -297,7 +302,7 @@ window.pantaudos = function () {
                         }
                     });
                     if (updatedAttended) {
-                        localStorage.setItem('pd_attended_classes', JSON.stringify(this.attendedClasses));
+                        localStorage.setItem(this.getStorageKey('pd_attended_classes'), JSON.stringify(this.attendedClasses));
                     }
                 }
 
@@ -374,6 +379,7 @@ window.pantaudos = function () {
                 this.currentUserTargetDosen = roleData.target_dosen || '';
                 this.currentUserTargetMatkul = roleData.target_matkul || '';
                 this.userAvatarUrl = roleData.avatar_url || null;
+                this.loadLocalStorageStates();
                 this.activeMenu = 'dashboard';
                 this.loginData.email = '';
                 this.loginData.password = '';
@@ -402,6 +408,9 @@ window.pantaudos = function () {
             this.currentUserTargetDosen = null;
             this.currentUserTargetMatkul = null;
             this.userAvatarUrl = null;
+            this.completedTasks = [];
+            this.hasUserVoted = {};
+            this.attendedClasses = {};
         },
 
         getAvatar() {
@@ -609,9 +618,20 @@ window.pantaudos = function () {
         // ==========================================
         // FITUR BARU: SMART FREE-SLOT RECOMMENDER & SKS GUARD
         // ==========================================
-        getDailySksLoad(targetDay, excludeClassId = null) {
+        getDailySksLoad(targetDay, excludeClassId = null, mode = 'realtime') {
             if (!targetDay) return 0;
             let totalSks = 0;
+
+            if (mode === 'master') {
+                this.masterSchedules.forEach(item => {
+                    if (excludeClassId && item.id === excludeClassId) return;
+                    if (item.day === targetDay) {
+                        totalSks += (item.sks || 3);
+                    }
+                });
+                return totalSks;
+            }
+
             this.mergedSchedules.forEach(item => {
                 if (excludeClassId && item.id === excludeClassId) return;
                 if (item.isAsyncTask) return;
@@ -678,6 +698,10 @@ window.pantaudos = function () {
         // ==========================================
         isClassOngoing(item, dayName) {
             if (!item || item.isMovedAway || item.isAsyncTask) return false;
+            if (this.scheduleView === 'master') {
+                const liveItem = this.mergedSchedules.find(s => s.id === item.id);
+                if (liveItem && (liveItem.isAsyncTask || liveItem.isRescheduled)) return false;
+            }
             const _tick = this.currentTimeTick; // Reactive dependency
             const now = new Date();
             const hariMap = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -1045,7 +1069,7 @@ window.pantaudos = function () {
 
             const newCount = Math.min(34, (item.attendanceCount || 0) + 1);
             this.attendedClasses[item.id] = true;
-            localStorage.setItem('pd_attended_classes', JSON.stringify(this.attendedClasses));
+            localStorage.setItem(this.getStorageKey('pd_attended_classes'), JSON.stringify(this.attendedClasses));
 
             await supabaseClient
                 .from('master_schedules')
@@ -1201,7 +1225,7 @@ window.pantaudos = function () {
             req.votes = newVotes;
 
             this.hasUserVoted[reqId] = true;
-            localStorage.setItem('pd_has_voted', JSON.stringify(this.hasUserVoted));
+            localStorage.setItem(this.getStorageKey('pd_has_voted'), JSON.stringify(this.hasUserVoted));
 
             await supabaseClient.from('requests').update({ votes: newVotes }).eq('id', reqId);
 
@@ -1350,7 +1374,7 @@ window.pantaudos = function () {
             } else {
                 this.completedTasks.push(taskKey);
             }
-            localStorage.setItem('pd_done_tasks', JSON.stringify(this.completedTasks));
+            localStorage.setItem(this.getStorageKey('pd_done_tasks'), JSON.stringify(this.completedTasks));
         },
 
         get filteredAgendas() {
@@ -1417,9 +1441,11 @@ window.pantaudos = function () {
             this.completedTasks = [];
             this.hasUserVoted = {};
             this.attendedClasses = {};
-            localStorage.removeItem('pd_done_tasks');
-            localStorage.removeItem('pd_has_voted');
-            localStorage.removeItem('pd_attended_classes');
+            Object.keys(localStorage).forEach(k => {
+                if (k.startsWith('pd_done_tasks') || k.startsWith('pd_has_voted') || k.startsWith('pd_attended_classes')) {
+                    localStorage.removeItem(k);
+                }
+            });
 
             this.showFeedback('Sistem Internal', 'Simulasi sistem dan database berhasil diset ulang.', 'success');
             await this.loadAllData();
