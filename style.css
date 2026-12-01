@@ -3,10 +3,68 @@
     display: none !important;
 }
 
+/* Base Interaction Affordances (R-39) */
+button:not(:disabled),
+a[href],
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+/* High-Contrast Keyboard Focus Indicators (R-32) */
+:where(button, a, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+}
+
+.bg-brand-navy :where(button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible,
+.surface-dark :where(button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #93C5FD;
+    outline-offset: 2px;
+}
+
+/* Mobile Keyboard Scroll Comfort (R-03) */
+input,
+select,
+textarea {
+    scroll-margin-bottom: 120px;
+}
+
+/* Skip Link */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    background: #111622;
+    color: #FFFFFF;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border-radius: 0 0 0.5rem 0;
+}
+
+.skip-link:focus {
+    left: 0.75rem;
+    top: 0.75rem;
+}
+
 /* Custom Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
@@ -14,12 +72,12 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
+    background: #94A3B8;
     border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
+    background: #64748B;
 }
 
 ::-webkit-scrollbar {
@@ -32,7 +90,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
+    background: #94A3B8;
     border-radius: 4px;
 }
 
@@ -40,52 +98,34 @@
     background: #64748B;
 }
 
-/* Keyframes & Animations */
-@keyframes floatEffect {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    50% { transform: translateY(-8px) rotate(1deg); }
-}
-
-@keyframes floatDelayed {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    50% { transform: translateY(-12px) rotate(-1.5deg); }
-}
-
-@keyframes subtleScale {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.02); }
-}
-
-@keyframes pulseGlow {
-    0%, 100% { opacity: 0.15; transform: scale(1); }
-    50% { opacity: 0.3; transform: scale(1.05); }
-}
-
+/* Subtle Functional Transitions (MOTION 1) */
 @keyframes slideUpFade {
-    from { transform: translateY(15px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-}
-
-.anim-float {
-    animation: floatEffect 6s ease-in-out infinite;
-}
-
-.anim-float-delayed {
-    animation: floatDelayed 7s ease-in-out infinite;
-}
-
-.anim-pulse-glow {
-    animation: pulseGlow 4s ease-in-out infinite;
+    from {
+        transform: translateY(8px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
 .anim-slide-up {
-    animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.anim-scale {
-    animation: subtleScale 5s ease-in-out infinite;
+    animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .polling-bar-transition {
-    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Respect Reduced Motion Preference (R-39) */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

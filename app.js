@@ -8,10 +8,10 @@ tailwind.config = {
                     navy: '#111622',
                     royal: '#2563EB',
                     royalHover: '#1D4ED8',
-                    amber: '#F59E0B',
-                    green: '#10B981',
-                    neon: '#86EFAC',
-                    red: '#EF4444'
+                    amber: '#B45309',
+                    green: '#047857',
+                    neon: '#6EE7B7',
+                    red: '#DC2626'
                 }
             }
         }
@@ -59,6 +59,7 @@ window.pantaudos = function () {
 
         activeMenu: 'dashboard',
         scheduleView: 'master',
+        selectedDayFilter: 'all',
         searchQuery: '',
         isSidebarOpen: false,
         isBotOnline: false,
@@ -94,7 +95,10 @@ window.pantaudos = function () {
         isUploadingAvatar: false,
         newPassword: '',
         isChangingPassword: false,
+        passwordFeedback: { type: '', message: '' },
+        isInitialLoading: true,
         isLoadingData: false,
+        loadError: '',
         pendingReload: false,
         realtimeChannel: null,
 
@@ -118,11 +122,73 @@ window.pantaudos = function () {
                 this.checkBotStatus(),
                 this.fetchNationalHolidays()
             ]);
+            this.isInitialLoading = false;
             this.listenToRealtimeChanges();
             setInterval(() => {
                 this.checkBotStatus();
                 this.currentTimeTick = Date.now();
             }, 15000);
+        },
+
+        handleGlobalKeydown(event) {
+            if (event.key !== 'Escape') return;
+            if (this.isModalAjukanOpen) {
+                this.isModalAjukanOpen = false;
+            } else if (this.isModalRejectOpen) {
+                this.isModalRejectOpen = false;
+            } else if (this.isLogoutModalOpen) {
+                this.isLogoutModalOpen = false;
+            } else if (this.isProfileOpen) {
+                this.isProfileOpen = false;
+            } else if (this.isSidebarOpen) {
+                this.isSidebarOpen = false;
+            } else if (this.searchQuery !== '') {
+                this.searchQuery = '';
+            }
+        },
+
+        showFeedback(targetName, message, tone = 'info') {
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 5) + ' WIB';
+            const logItem = {
+                id: Date.now() + Math.random(),
+                target: targetName,
+                time: timeStr,
+                message: message,
+                tone: tone
+            };
+            this.waToasts.push(logItem);
+            setTimeout(() => this.dismissToast(logItem.id), 5500);
+        },
+
+        get todayDayName() {
+            const hariMap = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            return hariMap[new Date().getDay()];
+        },
+
+        get filteredDayNames() {
+            const weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            if (this.selectedDayFilter === 'all') return weekdays;
+            if (this.selectedDayFilter === 'today') {
+                return weekdays.includes(this.todayDayName) ? [this.todayDayName] : [];
+            }
+            return weekdays.includes(this.selectedDayFilter) ? [this.selectedDayFilter] : weekdays;
+        },
+
+        get pendingRequestsCount() {
+            return this.getPendingRequests().length;
+        },
+
+        get gmeetNeededCount() {
+            return this.getApprovedRequestsNeedingGmeet().length;
+        },
+
+        get unvotedPendingCount() {
+            return this.getPendingRequests().filter(r => !this.hasUserVoted[r.id]).length;
+        },
+
+        get myDosenCoursesCount() {
+            return this.mergedSchedules.filter(s => this.isMyCourse(s.dosen)).length;
         },
 
         loadLocalStorageStates() {
@@ -189,12 +255,18 @@ window.pantaudos = function () {
             }
         },
 
+        async retryLoadData() {
+            this.loadError = '';
+            await this.loadAllData();
+        },
+
         async loadAllData() {
             if (this.isLoadingData) {
                 this.pendingReload = true;
                 return;
             }
             this.isLoadingData = true;
+            this.loadError = '';
 
             try {
                 const [schedulesRes, reqsRes, agndsRes, logsRes, annsRes] = await Promise.all([
@@ -204,6 +276,11 @@ window.pantaudos = function () {
                     supabaseClient.from('wa_logs').select('*').order('id', { ascending: false }),
                     supabaseClient.from('announcements').select('*').order('id', { ascending: false })
                 ]);
+
+                const firstErr = schedulesRes.error || reqsRes.error || agndsRes.error || logsRes.error || annsRes.error;
+                if (firstErr) {
+                    throw firstErr;
+                }
 
                 if (schedulesRes.data?.length > 0) {
                     this.masterSchedules = schedulesRes.data.map(s => ({
@@ -244,6 +321,7 @@ window.pantaudos = function () {
                 if (annsRes.data) this.announcements = annsRes.data;
             } catch (err) {
                 console.error('Gagal memuat data dari Supabase:', err);
+                this.loadError = 'Gagal menyinkronkan data dari database. Periksa koneksi internet Anda lalu coba muat ulang.';
             } finally {
                 this.isLoadingData = false;
                 if (this.pendingReload) {
@@ -336,7 +414,7 @@ window.pantaudos = function () {
             const file = event.target.files?.[0];
             if (!file) return;
             if (file.size > 2 * 1024 * 1024) {
-                alert('Ukuran gambar maksimal 2MB!');
+                this.showFeedback('Unggah Foto Gagal', 'Ukuran gambar maksimal 2MB.', 'warning');
                 return;
             }
 
@@ -361,17 +439,18 @@ window.pantaudos = function () {
                 if (updateErr) throw updateErr;
 
                 this.userAvatarUrl = publicUrl;
-                this.triggerWaNotification('Sistem Internal', 'Foto profil berhasil diperbarui secara permanen.');
+                this.showFeedback('Sistem Internal', 'Foto profil berhasil diperbarui secara permanen.', 'success');
             } catch (err) {
-                alert('Gagal mengunggah foto: ' + err.message);
+                this.showFeedback('Unggah Foto Gagal', 'Gagal mengunggah foto: ' + err.message, 'error');
             } finally {
                 this.isUploadingAvatar = false;
             }
         },
 
         async updatePassword() {
+            this.passwordFeedback = { type: '', message: '' };
             if (this.newPassword.length < 6) {
-                alert('Kata sandi minimal 6 karakter.');
+                this.passwordFeedback = { type: 'error', message: 'Kata sandi minimal 6 karakter.' };
                 return;
             }
 
@@ -379,10 +458,10 @@ window.pantaudos = function () {
             try {
                 const { error } = await supabaseClient.auth.updateUser({ password: this.newPassword });
                 if (error) throw error;
-                alert('Kata sandi berhasil diubah! Anda akan menggunakan sandi ini pada login berikutnya.');
+                this.passwordFeedback = { type: 'success', message: 'Kata sandi berhasil diubah. Gunakan sandi baru ini pada login berikutnya.' };
                 this.newPassword = '';
             } catch (err) {
-                alert('Gagal mengubah kata sandi: ' + err.message);
+                this.passwordFeedback = { type: 'error', message: 'Gagal mengubah kata sandi: ' + err.message };
             } finally {
                 this.isChangingPassword = false;
             }
@@ -440,7 +519,7 @@ window.pantaudos = function () {
             return this.mergedSchedules.filter(item => this.matchesSearch(item));
         },
 
-        async triggerWaNotification(targetName, message) {
+        async triggerWaNotification(targetName, message, tone = 'success') {
             const now = new Date();
             const timeStr = now.toTimeString().slice(0, 5) + ' WIB';
             const isLocal = targetName === 'Sistem Internal' || targetName === 'Clipboard Sistem';
@@ -455,9 +534,7 @@ window.pantaudos = function () {
                 this.loadAllData();
             }
 
-            const logItem = { id: Date.now() + Math.random(), target: targetName, time: timeStr, message };
-            this.waToasts.push(logItem);
-            setTimeout(() => this.dismissToast(logItem.id), 5500);
+            this.showFeedback(targetName, message, tone);
 
             if (TARGET_WA_GROUP_ID && !isLocal) {
                 try {
@@ -478,12 +555,12 @@ window.pantaudos = function () {
 
         copyText(text, alertMsg) {
             navigator.clipboard.writeText(text);
-            this.triggerWaNotification('Clipboard Sistem', alertMsg || 'Teks berhasil disalin.');
+            this.showFeedback('Clipboard Sistem', alertMsg || 'Teks berhasil disalin.', 'success');
         },
 
         async postAnnouncement() {
             if (!this.newAnnouncementText.trim()) {
-                alert('Isi pengumuman terlebih dahulu.');
+                this.showFeedback('Pengumuman Kosong', 'Isi teks pengumuman terlebih dahulu sebelum mengirim.', 'warning');
                 return;
             }
 
@@ -751,11 +828,11 @@ window.pantaudos = function () {
 
             const isTask = this.formReq.type === 'task';
             if (!isTask && (!this.formReq.opt1.day || !this.formReq.opt1.time)) {
-                alert('Harap tentukan Hari dan Jam Mulai pada Opsi Jadwal Pertama.');
+                this.showFeedback('Form Belum Lengkap', 'Harap tentukan Hari dan Jam Mulai pada Opsi Jadwal Pertama.', 'warning');
                 return;
             }
             if (isTask && !this.formReq.taskNote.trim()) {
-                alert('Silakan cantumkan instruksi pengerjaan tugas mandiri.');
+                this.showFeedback('Form Belum Lengkap', 'Silakan cantumkan instruksi pengerjaan tugas mandiri.', 'warning');
                 return;
             }
 
@@ -778,13 +855,21 @@ window.pantaudos = function () {
 
                 const conflict1 = this.checkConflict(this.formReq.opt1.day, this.formReq.opt1.time, this.selectedClass.id);
                 if (conflict1) {
-                    alert(`BENTROK JADWAL!\nOpsi 1 bertabrakan dengan mata kuliah:\n${conflict1.course} (${conflict1.dosen})\nHari ${conflict1.conflictDay} pukul ${conflict1.conflictTime}`);
+                    this.showFeedback(
+                        'Bentrok Jadwal (Opsi 1)',
+                        `Bertabrakan dengan ${conflict1.course} (${conflict1.dosen}) pada ${conflict1.conflictDay} pukul ${conflict1.conflictTime}.`,
+                        'error'
+                    );
                     return;
                 }
                 if (hasOpt2) {
                     const conflict2 = this.checkConflict(this.formReq.opt2.day, this.formReq.opt2.time, this.selectedClass.id);
                     if (conflict2) {
-                        alert(`BENTROK JADWAL!\nOpsi 2 bertabrakan dengan mata kuliah:\n${conflict2.course} (${conflict2.dosen})\nHari ${conflict2.conflictDay} pukul ${conflict2.conflictTime}`);
+                        this.showFeedback(
+                            'Bentrok Jadwal (Opsi 2)',
+                            `Bertabrakan dengan ${conflict2.course} (${conflict2.dosen}) pada ${conflict2.conflictDay} pukul ${conflict2.conflictTime}.`,
+                            'error'
+                        );
                         return;
                     }
                 }
@@ -829,7 +914,7 @@ window.pantaudos = function () {
 
             const { error: insertErr } = await supabaseClient.from('requests').insert([payload]);
             if (insertErr) {
-                alert('Gagal menyimpan pengajuan: ' + insertErr.message);
+                this.showFeedback('Pengajuan Gagal', 'Gagal menyimpan pengajuan: ' + insertErr.message, 'error');
                 return;
             }
 
@@ -950,11 +1035,11 @@ window.pantaudos = function () {
         async markStudentPresent(item) {
             if (!item || !item.isHadir) return;
             if (this.hasStudentAttended(item)) {
-                alert('Anda sudah tercatat hadir pada sesi perkuliahan ini.');
+                this.showFeedback('Presensi Tercatat', 'Anda sudah tercatat hadir pada sesi perkuliahan ini.', 'info');
                 return;
             }
             if ((item.attendanceCount || 0) >= 34) {
-                alert('Kapasitas presensi kelas (34/34) sudah penuh.');
+                this.showFeedback('Kapasitas Penuh', 'Kapasitas presensi kelas (34/34) sudah penuh.', 'warning');
                 return;
             }
 
@@ -1040,7 +1125,7 @@ window.pantaudos = function () {
         async submitGmeetByPj(reqId) {
             const link = this.pjInputGmeet[reqId];
             if (!link || !link.trim()) {
-                alert('Input link Google Meet tidak boleh kosong.');
+                this.showFeedback('Tautan Kosong', 'Input link Google Meet tidak boleh kosong.', 'warning');
                 return;
             }
             await supabaseClient.from('requests').update({ gmeet_link: link.trim() }).eq('id', reqId);
@@ -1061,7 +1146,7 @@ window.pantaudos = function () {
 
         async confirmReject() {
             if (!this.rejectReason.trim()) {
-                alert('Alasan penolakan wajib dicantumkan.');
+                this.showFeedback('Alasan Wajib Diisi', 'Alasan penolakan wajib dicantumkan.', 'warning');
                 return;
             }
             const req = this.requests.find(r => r.id == this.selectedReqId);
@@ -1104,7 +1189,7 @@ window.pantaudos = function () {
 
         async addVote(reqId, key) {
             if (this.hasUserVoted[reqId]) {
-                alert('Anda sudah mengirimkan pilihan untuk agenda voting jadwal ini.');
+                this.showFeedback('Voting Tercatat', 'Anda sudah mengirimkan pilihan untuk agenda voting jadwal ini.', 'info');
                 return;
             }
             const req = this.requests.find(r => r.id == reqId);
@@ -1286,7 +1371,7 @@ window.pantaudos = function () {
 
         async addAgenda() {
             if (!this.newAgenda.title.trim() || !this.newAgenda.time.trim()) {
-                alert('Data agenda/waktu tidak lengkap.');
+                this.showFeedback('Agenda Belum Lengkap', 'Isi nama agenda dan waktu terlebih dahulu.', 'warning');
                 return;
             }
             const taggedTitle = this.currentUserEmail
@@ -1309,7 +1394,7 @@ window.pantaudos = function () {
 
         async resetAllDemoData() {
             if (this.role !== 'dosen' && this.role !== 'pj') {
-                alert('Hanya Dosen dan PJ Kelas yang memiliki otoritas mereset data sistem.');
+                this.showFeedback('Akses Dibatasi', 'Hanya Dosen dan PJ Kelas yang memiliki otoritas mereset data sistem.', 'error');
                 return;
             }
             if (!confirm('PERINGATAN: Tindakan ini akan mereset seluruh pengajuan jadwal, status kehadiran, dan pengumuman kelas. Lanjutkan?')) {
@@ -1336,38 +1421,7 @@ window.pantaudos = function () {
             localStorage.removeItem('pd_has_voted');
             localStorage.removeItem('pd_attended_classes');
 
-            this.triggerWaNotification('Sistem Internal', 'Simulasi sistem dan database berhasil diset ulang.');
-            await this.loadAllData();
-        },
-
-        async simulateOtherDosen() {
-            const targetCourse = this.masterSchedules.find(s => s.course === 'Transformasi Digital');
-            if (!targetCourse) return;
-
-            const existing = this.requests.find(r => (r.schedule_id || r.scheduleId) == targetCourse.id);
-            if (existing) {
-                await supabaseClient.from('requests').delete().eq('id', existing.id);
-            }
-
-            const simPayload = {
-                id: Date.now(),
-                schedule_id: targetCourse.id,
-                status: 'approved',
-                selected_option: 1,
-                opt1: { day: 'Kamis', time: '10:00 - 12:30 WIB', isOnline: true },
-                ask_pj_for_gmeet: false,
-                gmeet_link: 'https://meet.google.com/anggraeni-2025c',
-                has_opt2: false,
-                auto_fallback: false,
-                votes: { opt1: 28, opt2: 0, reject: 2 }
-            };
-
-            await supabaseClient.from('requests').insert([simPayload]);
-            this.scheduleView = 'realtime';
-            this.triggerWaNotification(
-                'Grup WA Kelas S1 SI 2025 C',
-                `[JADWAL PENGGANTI DOSEN LAIN]\nIbu Anggraeni Widya Purwita mengalihkan kuliah Transformasi Digital dari hari Selasa ke hari Kamis pukul 10:00 - 12:30 WIB (Online).`
-            );
+            this.showFeedback('Sistem Internal', 'Simulasi sistem dan database berhasil diset ulang.', 'success');
             await this.loadAllData();
         }
     };

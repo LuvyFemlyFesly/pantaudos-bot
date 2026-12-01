@@ -3,3 +3,8 @@ node_modules/
 .wwebjs_cache/
 .vercel/
 .DS_Store
+
+.env
+.wwebjs_auth/
+.wwebjs_cache/
+node_modules/
