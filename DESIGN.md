@@ -1,12 +1,18 @@
 # DESIGN.md — PantauDos (S1 Sistem Informasi 2025 C UNESA)
 
-Reading this as: academic class schedule & negotiation web app for S1 Sistem Informasi 2025 C UNESA (Dosen, PJ Kelas, and Mahasiswa), in a crisp institutional utility style, dial `ENERGY 1 / RHYTHM 2 / MOTION 1`.
+Reading this as: academic class schedule & negotiation web app for S1 Sistem Informasi 2025 C UNESA (Dosen, PJ Kelas, and Mahasiswa), in a crisp institutional utility style, dial `ENERGY 1 / RHYTHM 2 / MOTION 2`.
 
 ## 1. Visual Identity & Dials
 
-- **ENERGY 1 (Calm):** Academic utility tool used daily in classrooms and on mobile. Clean hierarchy without decorative glows, floating illustrations, or pulsing badges.
+- **ENERGY 1 (Calm):** Academic utility tool used daily in classrooms and on mobile. Clean hierarchy without decorative glows or pulsing alarm badges.
 - **RHYTHM 2 (Consistent with breaks):** Structured dashboard shell with a dark navy sidebar (`#111622`) anchoring a light neutral workspace (`#F5F7FA`) and white content surfaces (`#FFFFFF`).
-- **MOTION 1 (Hover & subtle transitions only):** Gentle hover/active state feedback and fast panel transitions. Zero infinite floating, scaling, or pulsing animations. All non-essential transitions stop under `prefers-reduced-motion: reduce`.
+- **MOTION 2 (Purposeful micro-interactions & transitions):**
+  - Filter/view switch transitions & staggered day-card reveals (180ms) so users immediately perceive schedule updates.
+  - Skeleton shimmer during initial Supabase fetch to preserve layout stability before data arrives.
+  - Tactile button press (`scale(0.97)`) and one-shot checkmark/quorum pop to confirm user actions.
+  - Smooth `x-collapse` toggle on Papan Pengumuman to save vertical space on mobile.
+  - Contextual inline SVG illustration ("mahasiswa lagi nugas") on Login and Tugas Mandiri empty state, paired with an accessible Pause/Play control (WCAG 2.2.2 / R-39).
+  - All non-essential motion is wrapped in `@media (prefers-reduced-motion: no-preference)` and disabled under `prefers-reduced-motion: reduce`.
 
 ## 2. Color Palette (WCAG AA Verified >= 4.5:1)
 

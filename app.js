@@ -63,6 +63,8 @@ window.pantaudos = function () {
         searchQuery: '',
         isSidebarOpen: false,
         isBotOnline: false,
+        isAnnouncementsExpanded: true,
+        isStudyAnimPaused: false,
         currentTimeTick: Date.now(),
 
         masterSchedules: [
@@ -119,10 +121,12 @@ window.pantaudos = function () {
             this.loadLocalStorageStates();
             await Promise.all([
                 this.loadAllData(),
-                this.checkBotStatus(),
-                this.fetchNationalHolidays()
+                this.checkBotStatus()
             ]);
             this.isInitialLoading = false;
+            this.$nextTick(() => {
+                document.getElementById('main-content')?.scrollTo({ top: 0 });
+            });
             this.listenToRealtimeChanges();
             setInterval(() => {
                 this.checkBotStatus();
@@ -210,30 +214,11 @@ window.pantaudos = function () {
 
         async checkBotStatus() {
             try {
-                const res = await fetch(`${WA_BOT_BASE_URL}/status`);
+                const res = await fetch(`${WA_BOT_BASE_URL}/status`, { cache: 'no-store' });
                 const data = await res.json();
                 this.isBotOnline = Boolean(res.ok && data.ready);
             } catch (e) {
                 this.isBotOnline = false;
-            }
-        },
-
-        async fetchNationalHolidays() {
-            try {
-                const year = new Date().getFullYear();
-                const res = await fetch(`https://api-harilibur.vercel.app/api?year=${year}`);
-                if (!res.ok) return;
-                const data = await res.json();
-                if (Array.isArray(data)) {
-                    data.forEach(item => {
-                        if (item.is_national_holiday && item.holiday_date) {
-                            const formattedDate = item.holiday_date.split('-').map(p => p.padStart(2, '0')).join('-');
-                            this.holidaysMap[formattedDate] = item.holiday_name;
-                        }
-                    });
-                }
-            } catch (e) {
-                // Fallback menggunakan DEFAULT_HOLIDAYS_2026
             }
         },
 
@@ -383,6 +368,9 @@ window.pantaudos = function () {
                 this.activeMenu = 'dashboard';
                 this.loginData.email = '';
                 this.loginData.password = '';
+                this.$nextTick(() => {
+                    document.getElementById('main-content')?.scrollTo({ top: 0 });
+                });
             } catch (err) {
                 this.authError = err.message || 'Email atau password salah!';
             } finally {
@@ -1015,9 +1003,14 @@ window.pantaudos = function () {
             const cls = this.masterSchedules.find(s => s.id == id);
             if (!cls || !mergedItem) return;
 
+            const { error } = await supabaseClient.from('master_schedules').update({ is_hadir: true }).eq('id', id);
+            if (error) {
+                this.showFeedback('Konfirmasi Gagal', 'Gagal menyimpan status kehadiran: ' + error.message, 'error');
+                return;
+            }
+
             cls.is_hadir = true;
             cls.isHadir = true;
-            await supabaseClient.from('master_schedules').update({ is_hadir: true }).eq('id', id);
 
             const effectiveDay = mergedItem.isRescheduled ? mergedItem.actualDay : mergedItem.day;
             const effectiveTime = mergedItem.isRescheduled ? mergedItem.actualTime : mergedItem.time;
@@ -1035,11 +1028,16 @@ window.pantaudos = function () {
             const cls = this.masterSchedules.find(s => s.id == id);
             if (!cls || !mergedItem) return;
 
+            const { error } = await supabaseClient.from('master_schedules').update({ is_hadir: false, attendance_count: 0 }).eq('id', id);
+            if (error) {
+                this.showFeedback('Pembatalan Gagal', 'Gagal membatalkan status kehadiran: ' + error.message, 'error');
+                return;
+            }
+
             cls.is_hadir = false;
             cls.isHadir = false;
             cls.attendance_count = 0;
             cls.attendanceCount = 0;
-            await supabaseClient.from('master_schedules').update({ is_hadir: false, attendance_count: 0 }).eq('id', id);
 
             const effectiveDay = mergedItem.isRescheduled ? mergedItem.actualDay : mergedItem.day;
             const effectiveTime = mergedItem.isRescheduled ? mergedItem.actualTime : mergedItem.time;
