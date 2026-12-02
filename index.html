@@ -8,10 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     <script defer src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="app.js?v=3"></script>
+    <script defer src="app.js?v=4"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -351,7 +351,7 @@
                 </div>
 
                 <!-- DATA ERROR STATE (R-27) -->
-                <div x-show="loadError" role="alert" class="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><button type="button" @click="markHadir(item.id)" :disabled="item.reqStatus === 'pending' || item.isAsyncTask" :class="item.isHadir ? 'bg-emerald-700 text-white border-emerald-700 font-bold' : (item.reqStatus === 'pending' || item.isAsyncTask ? 'bg-slate-100 text-slate-600 border-slate-300 opacity-60' : 'bg-white border-brand-royal text-blue-700 hover:bg-blue-50')" class="min-h-[44px] px-4 py-2.5 border rounded-lg text-xs font-semibold flex-1 inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer"></button>
+                <div x-show="loadError" role="alert" class="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-start gap-2.5 text-red-700 text-xs font-semibold">
                         <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                         <span x-text="loadError"></span>
@@ -636,7 +636,7 @@
                                                 </div>
                                                 <div class="bg-slate-50 border-t border-slate-200 p-4 flex flex-col gap-2.5">
                                                     <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-                                                        <button type="button" @click="markHadir(item.id)" :disabled="item.reqStatus === 'pending' || item.isAsyncTask" :class="item.isHadir ? 'bg-emerald-700 text-white border-emerald-700 font-bold' : (item.reqStatus === 'pending' || item.isAsyncTask ? 'bg-slate-100 text-slate-600 border-slate-300 opacity-60' : 'bg-white border-brand-royal text-blue-700 hover:bg-blue-50')" class="min-h-[44px] px-4 py-2.5 border rounded-lg text-xs font-semibold flex-1 inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
+                                                        <button type="button" @click="markHadir(item.id)" :disabled="Boolean(item.reqStatus === 'pending' || item.isAsyncTask)" :class="item.isHadir ? 'bg-emerald-700 text-white border-emerald-700 font-bold' : (item.reqStatus === 'pending' || item.isAsyncTask ? 'bg-slate-100 text-slate-600 border-slate-300 opacity-60' : 'bg-white border-brand-royal text-blue-700 hover:bg-blue-50')" class="min-h-[44px] px-4 py-2.5 border rounded-lg text-xs font-semibold flex-1 inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
                                                             <svg x-show="item.isHadir" class="w-4 h-4 anim-check-pop shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                                             <span x-text="item.isHadir ? 'Konfirmasi Kehadiran Selesai' : 'Konfirmasi Kehadiran'"></span>
                                                         </button>

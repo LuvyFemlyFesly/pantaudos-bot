@@ -998,7 +998,85 @@ window.pantaudos = function () {
             await this.loadAllData();
         },
 
-        async markHadir(id){const m=this.mergedSchedules.find(x=>x.id==id);const c=this.masterSchedules.find(x=>x.id==id);if(!c||!m)return;c.is_hadir=true;c.isHadir=true;const{data:upd,error}=await supabaseClient.from("master_schedules").update({is_hadir:true}).eq("id",id).select();const ok=Array.isArray(upd)&&upd.length>0;const d=m.isRescheduled?m.actualDay:m.day;const t=m.isRescheduled?m.actualTime:m.time;const l=(m.isRescheduled&&m.actualOnline)?"Daring (Online)":("ruang "+m.room);this.triggerWaNotification("Grup WA Kelas S1 SI 2025 C","[KONFIRMASI KEHADIRAN DOSEN]"+nl+c.dosen+" telah mengonfirmasi kehadiran untuk kelas "+c.course+" ("+d+", "+t+") di "+l+". Mahasiswa dipersilakan mengisi presensi kehadiran.");if(ok){await this.loadAllData();}else{this.showFeedback("Info RLS Supabase",error?error.message:"Status hadir aktif di layar. Aktifkan policy UPDATE pada tabel master_schedules di Supabase agar sinkron ke mahasiswa.","warning");}},async resetHadir(id){const m=this.mergedSchedules.find(x=>x.id==id);const c=this.masterSchedules.find(x=>x.id==id);if(!c||!m)return;c.is_hadir=false;c.isHadir=false;c.attendance_count=0;c.attendanceCount=0;const{data:upd}=await supabaseClient.from("master_schedules").update({is_hadir:false,attendance_count:0}).eq("id",id).select();const d=m.isRescheduled?m.actualDay:m.day;const t=m.isRescheduled?m.actualTime:m.time;this.triggerWaNotification("Grup WA Kelas S1 SI 2025 C","[PEMBATALAN STATUS KEHADIRAN]"+nl+c.dosen+" membatalkan konfirmasi kehadiran untuk kelas "+c.course+" ("+d+", "+t+").");if(Array.isArray(upd)&&upd.length>0)await this.loadAllData();},hasStudentAttended(item) {
+        async markHadir(id) {
+            try {
+                const mergedItem = this.mergedSchedules.find(s => s.id == id);
+                const cls = this.masterSchedules.find(s => s.id == id);
+                if (!cls || !mergedItem) return;
+                if (cls.isHadir) return;
+
+                cls.is_hadir = true;
+                cls.isHadir = true;
+
+                const { data: upd, error } = await supabaseClient
+                    .from('master_schedules')
+                    .update({ is_hadir: true })
+                    .eq('id', id)
+                    .select();
+
+                const dbOk = !error && Array.isArray(upd) && upd.length > 0;
+                const effectiveDay = mergedItem.isRescheduled ? mergedItem.actualDay : mergedItem.day;
+                const effectiveTime = mergedItem.isRescheduled ? mergedItem.actualTime : mergedItem.time;
+                const effectiveLoc = (mergedItem.isRescheduled && mergedItem.actualOnline)
+                    ? 'Daring (Online)'
+                    : ('ruang ' + mergedItem.room);
+
+                this.triggerWaNotification(
+                    'Grup WA Kelas S1 SI 2025 C',
+                    `[KONFIRMASI KEHADIRAN DOSEN]\n${cls.dosen} telah mengonfirmasi kehadiran untuk kelas ${cls.course} (${effectiveDay}, ${effectiveTime}) di ${effectiveLoc}. Mahasiswa dipersilakan mengisi presensi kehadiran.`
+                );
+
+                if (dbOk) {
+                    await this.loadAllData();
+                } else {
+                    this.showFeedback(
+                        'Peringatan Database',
+                        error ? error.message : 'Status hadir aktif di layar, tapi update master_schedules tidak mengembalikan baris.',
+                        'warning'
+                    );
+                }
+            } catch (err) {
+                console.error('Error markHadir:', err);
+                this.showFeedback('Konfirmasi Gagal', err.message || 'Terjadi kesalahan saat konfirmasi kehadiran.', 'error');
+            }
+        },
+
+        async resetHadir(id) {
+            try {
+                const mergedItem = this.mergedSchedules.find(s => s.id == id);
+                const cls = this.masterSchedules.find(s => s.id == id);
+                if (!cls || !mergedItem) return;
+
+                cls.is_hadir = false;
+                cls.isHadir = false;
+                cls.attendance_count = 0;
+                cls.attendanceCount = 0;
+
+                const { data: upd, error } = await supabaseClient
+                    .from('master_schedules')
+                    .update({ is_hadir: false, attendance_count: 0 })
+                    .eq('id', id)
+                    .select();
+
+                if (error) throw error;
+
+                const effectiveDay = mergedItem.isRescheduled ? mergedItem.actualDay : mergedItem.day;
+                const effectiveTime = mergedItem.isRescheduled ? mergedItem.actualTime : mergedItem.time;
+                this.triggerWaNotification(
+                    'Grup WA Kelas S1 SI 2025 C',
+                    `[PEMBATALAN STATUS KEHADIRAN]\n${cls.dosen} membatalkan konfirmasi kehadiran untuk kelas ${cls.course} (${effectiveDay}, ${effectiveTime}).`
+                );
+
+                if (Array.isArray(upd) && upd.length > 0) {
+                    await this.loadAllData();
+                }
+            } catch (err) {
+                console.error('Error resetHadir:', err);
+                this.showFeedback('Pembatalan Gagal', err.message || 'Gagal membatalkan status kehadiran.', 'error');
+            }
+        },
+
+        hasStudentAttended(item) {
             if (!item || !item.isHadir || item.attendanceCount === 0) return false;
             return Boolean(this.attendedClasses[item.id]);
         },
@@ -1216,7 +1294,7 @@ window.pantaudos = function () {
                 const activeReq = this.requests.find(r => (r.schedule_id ?? r.scheduleId) == s.id);
                 const baseData = {
                     ...s,
-                    isHadir: Boolean(s.isHadir ?? s.is_hadir),
+                    reqStatus: null, isRescheduled: false, isAsyncTask: false, isHadir: Boolean(s.isHadir ?? s.is_hadir),
                     attendanceCount: s.attendanceCount ?? s.attendance_count ?? 0
                 };
 
