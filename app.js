@@ -998,56 +998,9 @@ window.pantaudos = function () {
             await this.loadAllData();
         },
 
-        async markHadir(id) {
-            const mergedItem = this.mergedSchedules.find(s => s.id == id);
-            const cls = this.masterSchedules.find(s => s.id == id);
-            if (!cls || !mergedItem) return;
-
-            cls.is_hadir = true; cls.isHadir = true;
-            const { data: updatedRows, error } = await supabaseClient.from('master_schedules').update({ is_hadir: true }).eq('id', id).select();
-            const dbBlocked = Boolean(error || !updatedRows || updatedRows.length === 0);
-            if (dbBlocked) {
-                this.showFeedback('Peringatan RLS Supabase', error ? error.message : 'Policy UPDATE tabel master_schedules belum aktif di Supabase.', 'warning');
-            }
-
-            const effectiveDay = mergedItem.isRescheduled ? mergedItem.actualDay : mergedItem.day;
-            const effectiveTime = mergedItem.isRescheduled ? mergedItem.actualTime : mergedItem.time;
-            const effectiveLoc = (mergedItem.isRescheduled && mergedItem.actualOnline) ? 'Daring (Online)' : `ruang ${mergedItem.room}`;
-
-            this.triggerWaNotification(
-                'Grup WA Kelas S1 SI 2025 C',
-                `[KONFIRMASI KEHADIRAN DOSEN]\n${cls.dosen} telah mengonfirmasi kehadiran untuk kelas ${cls.course} (${effectiveDay}, ${effectiveTime}) di ${effectiveLoc}. Mahasiswa dipersilakan mengisi presensi kehadiran.`
-            );
-            if (!dbBlocked) if(hasRow)await this.loadAllData();
-        },
-
-        async resetHadir(id) {
-            const mergedItem = this.mergedSchedules.find(s => s.id == id);
-            const cls = this.masterSchedules.find(s => s.id == id);
-            if (!cls || !mergedItem) return;
-
-            const { error } = await supabaseClient.from('master_schedules').update({ is_hadir: false, attendance_count: 0 }).eq('id', id);
-            if (error) {
-                this.showFeedback('Pembatalan Gagal', 'Gagal membatalkan status kehadiran: ' + error.message, 'error');
-                return;
-            }
-
-            cls.is_hadir = false;
-            cls.isHadir = false;
-            cls.attendance_count = 0;
-            cls.attendanceCount = 0;
-
-            const effectiveDay = mergedItem.isRescheduled ? mergedItem.actualDay : mergedItem.day;
-            const effectiveTime = mergedItem.isRescheduled ? mergedItem.actualTime : mergedItem.time;
-
-            this.triggerWaNotification(
-                'Grup WA Kelas S1 SI 2025 C',
-                `[PEMBATALAN STATUS KEHADIRAN]\n${cls.dosen} membatalkan konfirmasi kehadiran untuk kelas ${cls.course} (${effectiveDay}, ${effectiveTime}).`
-            );
-            await this.loadAllData();
-        },
-
-        hasStudentAttended(item) {
+        async markHadir(id){const m=this.mergedSchedules.find(x=>x.id==id);const c=this.masterSchedules.find(x=>x.id==id);if(c===undefined||m===undefined)return;c.is_hadir=true;c.isHadir=true;const{data:upd,error}=await supabaseClient.from('master_schedules').update({is_hadir:true}).eq('id',id).select();const ok=Array.isArray(upd)&&upd.length>0;const d=m.isRescheduled?m.actualDay:m.day;const t=m.isRescheduled?m.actualTime:m.time;const l=(m.isRescheduled&&m.actualOnline)?'Daring (Online)':('ruang '+m.room);this.triggerWaNotification('Grup WA Kelas S1 SI 2025 C','[KONFIRMASI KEHADIRAN DOSEN]
+'+c.dosen+' telah mengonfirmasi kehadiran untuk kelas '+c.course+' ('+d+', '+t+') di '+l+'. Mahasiswa dipersilakan mengisi presensi kehadiran.');if(ok){await this.loadAllData();}else{this.showFeedback('Info RLS Supabase',error?error.message:'Status hadir aktif di layar. Aktifkan policy UPDATE pada tabel master_schedules di Supabase agar sinkron ke akun mahasiswa.','warning');}},async resetHadir(id){const m=this.mergedSchedules.find(x=>x.id==id);const c=this.masterSchedules.find(x=>x.id==id);if(c===undefined||m===undefined)return;c.is_hadir=false;c.isHadir=false;c.attendance_count=0;c.attendanceCount=0;const{data:upd}=await supabaseClient.from('master_schedules').update({is_hadir:false,attendance_count:0}).eq('id',id).select();const d=m.isRescheduled?m.actualDay:m.day;const t=m.isRescheduled?m.actualTime:m.time;this.triggerWaNotification('Grup WA Kelas S1 SI 2025 C','[PEMBATALAN STATUS KEHADIRAN]
+'+c.dosen+' membatalkan konfirmasi kehadiran untuk kelas '+c.course+' ('+d+', '+t+').');if(Array.isArray(upd)&&upd.length>0)await this.loadAllData();},hasStudentAttended(item) {
             if (!item || !item.isHadir || item.attendanceCount === 0) return false;
             return Boolean(this.attendedClasses[item.id]);
         },
