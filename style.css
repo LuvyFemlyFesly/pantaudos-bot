@@ -15,12 +15,12 @@ input[type="radio"]:not(:disabled),
     cursor: pointer;
 }
 
-button:disabled,
+butbutton:disabled,
 input:disabled,
 select:disabled,
 textarea:disabled,
 [aria-disabled="true"] {
-    cursor: not-allowed;
+    cursor: default;
 }
 
 /* High-Contrast Keyboard Focus Indicators (R-32) */
