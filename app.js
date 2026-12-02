@@ -1018,7 +1018,7 @@ window.pantaudos = function () {
                 'Grup WA Kelas S1 SI 2025 C',
                 `[KONFIRMASI KEHADIRAN DOSEN]\n${cls.dosen} telah mengonfirmasi kehadiran untuk kelas ${cls.course} (${effectiveDay}, ${effectiveTime}) di ${effectiveLoc}. Mahasiswa dipersilakan mengisi presensi kehadiran.`
             );
-            if (!dbBlocked) await this.loadAllData();
+            if (!dbBlocked) if(hasRow)await this.loadAllData();
         },
 
         async resetHadir(id) {
