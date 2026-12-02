@@ -1003,14 +1003,12 @@ window.pantaudos = function () {
             const cls = this.masterSchedules.find(s => s.id == id);
             if (!cls || !mergedItem) return;
 
-            const { error } = await supabaseClient.from('master_schedules').update({ is_hadir: true }).eq('id', id);
-            if (error) {
-                this.showFeedback('Konfirmasi Gagal', 'Gagal menyimpan status kehadiran: ' + error.message, 'error');
-                return;
+            cls.is_hadir = true; cls.isHadir = true;
+            const { data: updatedRows, error } = await supabaseClient.from('master_schedules').update({ is_hadir: true }).eq('id', id).select();
+            const dbBlocked = Boolean(error || !updatedRows || updatedRows.length === 0);
+            if (dbBlocked) {
+                this.showFeedback('Peringatan RLS Supabase', error ? error.message : 'Policy UPDATE tabel master_schedules belum aktif di Supabase.', 'warning');
             }
-
-            cls.is_hadir = true;
-            cls.isHadir = true;
 
             const effectiveDay = mergedItem.isRescheduled ? mergedItem.actualDay : mergedItem.day;
             const effectiveTime = mergedItem.isRescheduled ? mergedItem.actualTime : mergedItem.time;
@@ -1020,7 +1018,7 @@ window.pantaudos = function () {
                 'Grup WA Kelas S1 SI 2025 C',
                 `[KONFIRMASI KEHADIRAN DOSEN]\n${cls.dosen} telah mengonfirmasi kehadiran untuk kelas ${cls.course} (${effectiveDay}, ${effectiveTime}) di ${effectiveLoc}. Mahasiswa dipersilakan mengisi presensi kehadiran.`
             );
-            await this.loadAllData();
+            if (!dbBlocked) await this.loadAllData();
         },
 
         async resetHadir(id) {

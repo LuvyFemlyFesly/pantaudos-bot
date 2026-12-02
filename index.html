@@ -121,7 +121,7 @@
                         <path class="study-steam-1" d="M280 184C280 180 283 180 283 176" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
                         <path class="study-steam-2" d="M288 184C288 180 291 180 291 176" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
                     </svg>
-                    <button type="button" @click="isStudyAnimPaused = !isStudyAnimPaused" :aria-pressed="isStudyAnimPaused" class="mt-2 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold btn-press">
+                    <button type="button" @click="isStudyAnimPaused = !isStudyAnimPaused" :aria-pressed="isStudyAnimPaused" class="mt-2 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold btn-press cursor-pointer">
                         <span x-text="isStudyAnimPaused ? 'Putar Animasi' : 'Jeda Animasi'"></span>
                     </button>
                 </div>
@@ -158,7 +158,7 @@
                             <label for="login-password" class="block text-xs font-semibold text-slate-800 mb-1.5">Kata Sandi</label>
                             <input id="login-password" type="password" autocomplete="current-password" x-model="loginData.password" class="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:border-brand-royal transition-colors" placeholder="Masukkan kata sandi" required>
                         </div>
-                        <button type="submit" :disabled="isLoggingIn" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-lg shadow-sm flex justify-center items-center gap-2 btn-press">
+                        <button type="submit" :disabled="isLoggingIn" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-lg shadow-sm flex justify-center items-center gap-2 btn-press cursor-pointer">
                             <span x-show="isLoggingIn" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
                             <span x-text="isLoggingIn ? 'Memverifikasi...' : 'Masuk ke PantauDos'"></span>
                         </button>
@@ -220,18 +220,18 @@
                     <p class="text-xs font-bold text-slate-400 uppercase mb-2 px-2">Menu Utama</p>
                     <ul class="space-y-1.5">
                         <li>
-                            <button type="button" @click="activeMenu = 'dashboard'; isSidebarOpen = false" :aria-current="activeMenu === 'dashboard' ? 'page' : false" :class="activeMenu === 'dashboard' ? 'bg-brand-royal text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'" class="w-full min-h-[44px] flex items-center px-3 py-2 rounded-lg text-sm btn-press">
+                            <button type="button" @click="activeMenu = 'dashboard'; isSidebarOpen = false" :aria-current="activeMenu === 'dashboard' ? 'page' : false" :class="activeMenu === 'dashboard' ? 'bg-brand-royal text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'" class="w-full min-h-[44px] flex items-center px-3 py-2 rounded-lg text-sm btn-press cursor-pointer">
                                 <span>Dashboard Jadwal</span>
                             </button>
                         </li>
                         <li>
-                            <button type="button" @click="activeMenu = 'async_board'; isSidebarOpen = false" :aria-current="activeMenu === 'async_board' ? 'page' : false" :class="activeMenu === 'async_board' ? 'bg-brand-royal text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'" class="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-sm btn-press">
+                            <button type="button" @click="activeMenu = 'async_board'; isSidebarOpen = false" :aria-current="activeMenu === 'async_board' ? 'page' : false" :class="activeMenu === 'async_board' ? 'bg-brand-royal text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'" class="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-sm btn-press cursor-pointer">
                                 <span>Tugas Mandiri</span>
                                 <span x-show="remainingTasksCount > 0" class="px-2 py-0.5 text-xs rounded-md font-bold bg-purple-700 text-white" x-text="remainingTasksCount"></span>
                             </button>
                         </li>
                         <li>
-                            <button type="button" @click="activeMenu = 'wa_logs'; isSidebarOpen = false" :aria-current="activeMenu === 'wa_logs' ? 'page' : false" :class="activeMenu === 'wa_logs' ? 'bg-brand-royal text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'" class="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-sm btn-press">
+                            <button type="button" @click="activeMenu = 'wa_logs'; isSidebarOpen = false" :aria-current="activeMenu === 'wa_logs' ? 'page' : false" :class="activeMenu === 'wa_logs' ? 'bg-brand-royal text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'" class="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-sm btn-press cursor-pointer">
                                 <span>Log WhatsApp</span>
                                 <span class="px-2 py-0.5 text-xs rounded-md font-bold bg-emerald-950 text-emerald-300 border border-emerald-700" x-text="waLogs.length"></span>
                             </button>
@@ -241,7 +241,7 @@
             </div>
 
             <div class="p-4 border-t border-white/10 space-y-3">
-                <button type="button" @click="triggerLogout()" class="w-full min-h-[44px] flex items-center justify-center gap-2 bg-red-950/60 hover:bg-red-900/70 text-red-300 font-semibold py-2 rounded-lg border border-red-800 btn-press">
+                <button type="button" @click="triggerLogout()" class="w-full min-h-[44px] flex items-center justify-center gap-2 bg-red-950/60 hover:bg-red-900/70 text-red-300 font-semibold py-2 rounded-lg border border-red-800 btn-press cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                     <span class="text-xs">Keluar Akun</span>
                 </button>
@@ -261,7 +261,7 @@
         <div class="flex-1 flex flex-col h-full min-w-0 relative overflow-hidden bg-[#F5F7FA]">
 
             <header class="min-h-[64px] bg-white border-b border-slate-200 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-8 py-2 shrink-0 z-20 relative">
-                <button type="button" @click="isSidebarOpen = true" :aria-expanded="isSidebarOpen" aria-controls="sidebar-nav" aria-label="Buka menu navigasi" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-800 hover:bg-slate-100 shrink-0 btn-press">
+                <button type="button" @click="isSidebarOpen = true" :aria-expanded="isSidebarOpen" aria-controls="sidebar-nav" aria-label="Buka menu navigasi" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-800 hover:bg-slate-100 shrink-0 btn-press cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
 
@@ -307,7 +307,7 @@
 
                 <div class="flex items-center gap-2 shrink-0">
                     <template x-if="role === 'dosen' || role === 'pj'">
-                        <button type="button" @click="resetAllDemoData" class="min-h-[44px] text-xs font-bold text-slate-700 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg border border-slate-300 hover:border-red-300 btn-press">Reset</button>
+                        <button type="button" @click="resetAllDemoData" class="min-h-[44px] text-xs font-bold text-slate-700 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg border border-slate-300 hover:border-red-300 btn-press cursor-pointer">Reset</button>
                     </template>
                     <span class="hidden sm:inline-flex items-center text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-md uppercase" x-text="role === 'pj' ? 'PJ Kelas' : (role === 'dosen' ? 'Dosen' : 'Mahasiswa')"></span>
                 </div>
@@ -356,7 +356,7 @@
                         <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                         <span x-text="loadError"></span>
                     </div>
-                    <button type="button" @click="retryLoadData()" class="min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shrink-0 btn-press">Muat Ulang Data</button>
+                    <button type="button" @click="retryLoadData()" class="min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shrink-0 btn-press cursor-pointer">Muat Ulang Data</button>
                 </div>
 
                 <!-- VIEW 1: TUGAS MANDIRI -->
@@ -406,7 +406,7 @@
                             </svg>
                             <h2 class="text-sm font-bold text-slate-900">Tidak ada tugas mandiri</h2>
                             <p class="text-xs text-slate-600 mt-1 max-w-sm mx-auto">Semua perkuliahan berjalan reguler atau belum ada pengalihan tugas dari dosen.</p>
-                            <button type="button" @click="isStudyAnimPaused = !isStudyAnimPaused" :aria-pressed="isStudyAnimPaused" class="mt-4 min-h-[40px] px-3.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold btn-press">
+                            <button type="button" @click="isStudyAnimPaused = !isStudyAnimPaused" :aria-pressed="isStudyAnimPaused" class="mt-4 min-h-[40px] px-3.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold btn-press cursor-pointer">
                                 <span x-text="isStudyAnimPaused ? 'Putar Animasi' : 'Jeda Animasi'"></span>
                             </button>
                         </div>
@@ -430,7 +430,7 @@
                                 <div class="px-5 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
                                     <span class="text-xs font-medium text-slate-600">Deadline: Minggu Ini</span>
                                     <template x-if="role === 'mhs'">
-                                        <button type="button" @click="toggleTaskDone(item.taskKey)" :class="isTaskDone(item.taskKey) ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'bg-white border border-purple-300 text-purple-800 hover:bg-purple-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 btn-press">
+                                        <button type="button" @click="toggleTaskDone(item.taskKey)" :class="isTaskDone(item.taskKey) ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'bg-white border border-purple-300 text-purple-800 hover:bg-purple-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 btn-press cursor-pointer">
                                             <svg x-show="isTaskDone(item.taskKey)" class="w-4 h-4 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                             <span x-text="isTaskDone(item.taskKey) ? 'Selesai' : 'Tandai Selesai'"></span>
                                         </button>
@@ -469,7 +469,7 @@
                                         </div>
                                     </div>
                                     <div class="shrink-0 flex items-center">
-                                        <button type="button" @click="copyText(log.message, 'Teks berhasil disalin.')" class="min-h-[44px] px-4 py-2 border border-slate-300 hover:border-brand-royal hover:bg-blue-50 text-slate-800 hover:text-blue-700 rounded-lg text-xs font-semibold btn-press">Salin Teks</button>
+                                        <button type="button" @click="copyText(log.message, 'Teks berhasil disalin.')" class="min-h-[44px] px-4 py-2 border border-slate-300 hover:border-brand-royal hover:bg-blue-50 text-slate-800 hover:text-blue-700 rounded-lg text-xs font-semibold btn-press cursor-pointer">Salin Teks</button>
                                     </div>
                                 </div>
                             </template>
@@ -542,7 +542,7 @@
                                 </h2>
                                 <div class="flex items-center gap-3">
                                     <span class="hidden sm:inline text-xs text-slate-300 font-medium">Ketik !info di Grup WA</span>
-                                    <button type="button" @click="isAnnouncementsExpanded = !isAnnouncementsExpanded" :aria-expanded="isAnnouncementsExpanded" aria-controls="announcements-body" class="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 btn-press">
+                                    <button type="button" @click="isAnnouncementsExpanded = !isAnnouncementsExpanded" :aria-expanded="isAnnouncementsExpanded" aria-controls="announcements-body" class="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 btn-press cursor-pointer">
                                         <span x-text="isAnnouncementsExpanded ? 'Sembunyikan' : 'Tampilkan (' + announcements.length + ')'"></span>
                                         <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="isAnnouncementsExpanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                     </button>
@@ -574,7 +574,7 @@
                                     <form @submit.prevent="postAnnouncement()" class="p-4 bg-slate-900/60 border-t border-white/10 flex flex-col sm:flex-row gap-2.5">
                                         <label for="new-announcement-input" class="sr-only">Tulis pengumuman baru untuk kelas</label>
                                         <input id="new-announcement-input" type="text" x-model="newAnnouncementText" placeholder="Ketik pengumuman baru untuk kelas..." class="flex-1 min-h-[44px] bg-white/10 border border-white/20 text-white placeholder:text-slate-300 rounded-lg px-3.5 py-2 text-xs sm:text-sm focus:border-blue-400 transition-colors">
-                                        <button type="submit" class="min-h-[44px] px-4 py-2 bg-brand-royal hover:bg-brand-royalHover text-white text-xs sm:text-sm font-bold rounded-lg shrink-0 btn-press">Kirim &amp; Blast WA</button>
+                                        <button type="submit" class="min-h-[44px] px-4 py-2 bg-brand-royal hover:bg-brand-royalHover text-white text-xs sm:text-sm font-bold rounded-lg shrink-0 btn-press cursor-pointer">Kirim &amp; Blast WA</button>
                                     </form>
                                 </template>
                             </div>
@@ -636,11 +636,11 @@
                                                 </div>
                                                 <div class="bg-slate-50 border-t border-slate-200 p-4 flex flex-col gap-2.5">
                                                     <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-                                                        <button type="button" @click="markHadir(item.id)" :disabled="item.reqStatus === 'pending' || item.isAsyncTask" :class="item.isHadir ? 'bg-emerald-700 text-white border-emerald-700 font-bold' : (item.reqStatus === 'pending' || item.isAsyncTask ? 'bg-slate-100 text-slate-600 border-slate-300 opacity-60' : 'bg-white border-brand-royal text-blue-700 hover:bg-blue-50')" class="min-h-[44px] px-4 py-2.5 border rounded-lg text-xs font-semibold flex-1 inline-flex items-center justify-center gap-1.5 btn-press">
+                                                        <button type="button" @click="markHadir(item.id)" :disabled="item.reqStatus === 'pending' || item.isAsyncTask" :class="item.isHadir ? 'bg-emerald-700 text-white border-emerald-700 font-bold' : (item.reqStatus === 'pending' || item.isAsyncTask ? 'bg-slate-100 text-slate-600 border-slate-300 opacity-60' : 'bg-white border-brand-royal text-blue-700 hover:bg-blue-50')" class="min-h-[44px] px-4 py-2.5 border rounded-lg text-xs font-semibold flex-1 inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
                                                             <svg x-show="item.isHadir" class="w-4 h-4 anim-check-pop shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                                             <span x-text="item.isHadir ? 'Konfirmasi Kehadiran Selesai' : 'Konfirmasi Kehadiran'"></span>
                                                         </button>
-                                                        <button type="button" @click="openAjukanModal(item)" :disabled="item.isHadir" :class="item.isHadir ? 'bg-slate-100 text-slate-600 border-slate-300 opacity-60' : 'bg-white border-red-300 text-red-700 hover:bg-red-50'" class="min-h-[44px] px-4 py-2.5 border rounded-lg text-xs font-semibold flex-1 text-center btn-press">
+                                                        <button type="button" @click="openAjukanModal(item)" :disabled="item.isHadir" :class="item.isHadir ? 'bg-slate-100 text-slate-600 border-slate-300 opacity-60' : 'bg-white border-red-300 text-red-700 hover:bg-red-50'" class="min-h-[44px] px-4 py-2.5 border rounded-lg text-xs font-semibold flex-1 text-center btn-press cursor-pointer">
                                                             <span x-text="item.reqStatus === 'pending' || item.isRescheduled || item.isAsyncTask ? 'Ubah Pengajuan / Jadwal' : 'Berhalangan / Pindah'"></span>
                                                         </button>
                                                     </div>
@@ -673,7 +673,7 @@
                                                 <label for="agenda-time" class="block text-xs font-semibold text-slate-700 mb-1">Waktu (WIB)</label>
                                                 <input id="agenda-time" type="time" x-model="newAgenda.time" class="w-full min-h-[44px] text-xs px-3 py-2 border border-slate-300 rounded-lg focus:border-brand-royal transition-colors" required>
                                             </div>
-                                            <button type="submit" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover text-white text-xs font-semibold py-2.5 rounded-lg btn-press">Simpan Agenda</button>
+                                            <button type="submit" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover text-white text-xs font-semibold py-2.5 rounded-lg btn-press cursor-pointer">Simpan Agenda</button>
                                         </form>
                                         <h4 class="text-xs font-bold text-slate-800 uppercase mb-2.5">Agenda Tersimpan</h4>
                                         <template x-if="filteredAgendas.length === 0">
@@ -717,7 +717,7 @@
                                         <form @submit.prevent="submitGmeetByPj(req.id)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                                             <label :for="'pj-gmeet-' + req.id" class="sr-only">Tautan Google Meet</label>
                                             <input :id="'pj-gmeet-' + req.id" type="url" x-model="pjInputGmeet[req.id]" placeholder="https://meet.google.com/..." class="min-h-[44px] px-3 py-2 bg-white border border-amber-400 rounded-lg text-xs w-full md:w-64 text-slate-900" required>
-                                            <button type="submit" class="min-h-[44px] px-4 py-2 bg-brand-royal hover:bg-brand-royalHover text-white text-xs font-bold rounded-lg shrink-0 btn-press">Kirim Link</button>
+                                            <button type="submit" class="min-h-[44px] px-4 py-2 bg-brand-royal hover:bg-brand-royalHover text-white text-xs font-bold rounded-lg shrink-0 btn-press cursor-pointer">Kirim Link</button>
                                         </form>
                                     </div>
                                 </template>
@@ -738,9 +738,9 @@
                                                 <h4 class="text-lg font-bold text-slate-900" x-text="getCourse(req.scheduleId).dosen + ': ' + getCourse(req.scheduleId).course"></h4>
                                             </div>
                                             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                                                <button type="button" @click="generatePJChat(req)" class="min-h-[44px] px-3.5 py-2 bg-blue-50 border border-blue-300 text-blue-800 hover:bg-blue-100 rounded-lg text-xs font-bold btn-press">Salin Draft WA Dosen</button>
-                                                <button type="button" @click="copyPollingLink(req)" class="min-h-[44px] px-3.5 py-2 bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-lg text-xs font-bold btn-press">Salin Polling WA</button>
-                                                <button type="button" @click="openRejectModal(req.id)" class="min-h-[44px] px-3.5 py-2 bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-lg text-xs font-bold btn-press">Tolak Usulan</button>
+                                                <button type="button" @click="generatePJChat(req)" class="min-h-[44px] px-3.5 py-2 bg-blue-50 border border-blue-300 text-blue-800 hover:bg-blue-100 rounded-lg text-xs font-bold btn-press cursor-pointer">Salin Draft WA Dosen</button>
+                                                <button type="button" @click="copyPollingLink(req)" class="min-h-[44px] px-3.5 py-2 bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-lg text-xs font-bold btn-press cursor-pointer">Salin Polling WA</button>
+                                                <button type="button" @click="openRejectModal(req.id)" class="min-h-[44px] px-3.5 py-2 bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-lg text-xs font-bold btn-press cursor-pointer">Tolak Usulan</button>
                                             </div>
                                         </div>
                                         <div class="p-5 sm:p-6 bg-slate-50 space-y-4">
@@ -766,7 +766,7 @@
                                                         <span class="text-xs font-semibold border border-slate-300 px-2 py-0.5 rounded-md text-slate-700" x-text="req.opt1?.isOnline ? 'Online' : 'Tatap Muka'"></span>
                                                     </div>
                                                     <p class="text-lg font-bold text-slate-900 mb-4"><span x-text="req.opt1?.day"></span>, <span x-text="req.opt1?.time"></span></p>
-                                                    <button type="button" @click="approveOption(req.id, 1)" class="w-full min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-xs btn-press">Setujui Opsi 1</button>
+                                                    <button type="button" @click="approveOption(req.id, 1)" class="w-full min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-xs btn-press cursor-pointer">Setujui Opsi 1</button>
                                                 </div>
                                                 <template x-if="req.hasOpt2">
                                                     <div class="bg-white border border-slate-200 rounded-xl p-5">
@@ -775,7 +775,7 @@
                                                             <span class="text-xs font-semibold border border-slate-300 px-2 py-0.5 rounded-md text-slate-700" x-text="req.opt2?.isOnline ? 'Online' : 'Tatap Muka'"></span>
                                                         </div>
                                                         <p class="text-lg font-bold text-slate-900 mb-4"><span x-text="req.opt2?.day"></span>, <span x-text="req.opt2?.time"></span></p>
-                                                        <button type="button" @click="approveOption(req.id, 2)" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover text-white font-bold py-2.5 rounded-lg text-xs btn-press">Setujui Opsi 2</button>
+                                                        <button type="button" @click="approveOption(req.id, 2)" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover text-white font-bold py-2.5 rounded-lg text-xs btn-press cursor-pointer">Setujui Opsi 2</button>
                                                     </div>
                                                 </template>
                                             </div>
@@ -797,7 +797,7 @@
                                     <h2 id="heading-mhs" class="text-xl font-bold text-slate-900">Jadwal Kuliah</h2>
                                     <p class="text-slate-600 text-xs mt-0.5">Pantau kelas pengganti, isi presensi kehadiran, dan ikuti voting perubahan jadwal.</p>
                                 </div>
-                                <button type="button" @click="activeMenu = 'async_board'" class="min-h-[44px] px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-lg text-xs font-semibold self-start sm:self-auto btn-press">
+                                <button type="button" @click="activeMenu = 'async_board'" class="min-h-[44px] px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-lg text-xs font-semibold self-start sm:self-auto btn-press cursor-pointer">
                                     Cek Tugas Mandiri (<span x-text="remainingTasksCount"></span> Tersisa)
                                 </button>
                             </div>
@@ -822,15 +822,15 @@
                                                 <p class="text-xs text-slate-600 mt-1">Suara masuk: <span class="font-bold text-blue-700" x-text="getTotalVotes(req) + '/34 mahasiswa'"></span></p>
                                             </div>
                                             <div class="flex flex-wrap gap-2 w-full md:w-auto">
-                                                <button type="button" @click="addVote(req.id, 'opt1')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-200 text-slate-600' : 'bg-emerald-700 hover:bg-emerald-800 text-white'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press">
+                                                <button type="button" @click="addVote(req.id, 'opt1')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-200 text-slate-600' : 'bg-emerald-700 hover:bg-emerald-800 text-white'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
                                                     Opsi 1: <span x-text="req.opt1?.day + ' ' + req.opt1?.time"></span> (<span x-text="req.votes?.opt1 || 0"></span>)
                                                 </button>
                                                 <template x-if="req.hasOpt2">
-                                                    <button type="button" @click="addVote(req.id, 'opt2')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-200 text-slate-600' : 'bg-brand-royal hover:bg-brand-royalHover text-white'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press">
+                                                    <button type="button" @click="addVote(req.id, 'opt2')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-200 text-slate-600' : 'bg-brand-royal hover:bg-brand-royalHover text-white'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
                                                         Opsi 2: <span x-text="req.opt2?.day + ' ' + req.opt2?.time"></span> (<span x-text="req.votes?.opt2 || 0"></span>)
                                                     </button>
                                                 </template>
-                                                <button type="button" @click="addVote(req.id, 'reject')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-100 text-slate-600 border-slate-300' : 'bg-white border-red-300 text-red-700 hover:bg-red-50'" class="min-h-[44px] px-3.5 py-2 border rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press">
+                                                <button type="button" @click="addVote(req.id, 'reject')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-100 text-slate-600 border-slate-300' : 'bg-white border-red-300 text-red-700 hover:bg-red-50'" class="min-h-[44px] px-3.5 py-2 border rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
                                                     Bentrok (<span x-text="req.votes?.reject || 0"></span>)
                                                 </button>
                                             </div>
@@ -849,8 +849,8 @@
                                 <p class="text-xs text-slate-600 mt-0.5">Pantau jadwal reguler dan pembaruan jadwal perkuliahan.</p>
                             </div>
                             <div class="inline-flex p-1 bg-slate-200 rounded-full border border-slate-300 self-start md:self-auto" role="group" aria-label="Mode tampilan jadwal">
-                                <button type="button" @click="scheduleView = 'master'" :aria-pressed="scheduleView === 'master'" :class="scheduleView === 'master' ? 'bg-brand-royal text-white' : 'text-slate-700 hover:text-slate-900'" class="min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold btn-press">Jadwal Reguler</button>
-                                <button type="button" @click="scheduleView = 'realtime'" :aria-pressed="scheduleView === 'realtime'" :class="scheduleView === 'realtime' ? 'bg-brand-royal text-white' : 'text-slate-700 hover:text-slate-900'" class="min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 btn-press">
+                                <button type="button" @click="scheduleView = 'master'" :aria-pressed="scheduleView === 'master'" :class="scheduleView === 'master' ? 'bg-brand-royal text-white' : 'text-slate-700 hover:text-slate-900'" class="min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold btn-press cursor-pointer">Jadwal Reguler</button>
+                                <button type="button" @click="scheduleView = 'realtime'" :aria-pressed="scheduleView === 'realtime'" :class="scheduleView === 'realtime' ? 'bg-brand-royal text-white' : 'text-slate-700 hover:text-slate-900'" class="min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 btn-press cursor-pointer">
                                     <span class="w-2 h-2 rounded-full bg-emerald-300" aria-hidden="true"></span> Jadwal Live
                                 </button>
                             </div>
@@ -858,10 +858,10 @@
 
                         <!-- FILTER HARI CEPAT (OPTIMALISASI MOBILE) -->
                         <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-4 custom-scrollbar" role="group" aria-label="Filter hari perkuliahan">
-                            <button type="button" @click="selectedDayFilter = 'all'" :aria-pressed="selectedDayFilter === 'all'" :class="selectedDayFilter === 'all' ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press">Semua Hari</button>
-                            <button type="button" @click="selectedDayFilter = 'today'" :aria-pressed="selectedDayFilter === 'today'" :class="selectedDayFilter === 'today' ? 'bg-brand-royal text-white border-brand-royal' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press">Hari Ini (<span x-text="todayDayName"></span>)</button>
+                            <button type="button" @click="selectedDayFilter = 'all'" :aria-pressed="selectedDayFilter === 'all'" :class="selectedDayFilter === 'all' ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Semua Hari</button>
+                            <button type="button" @click="selectedDayFilter = 'today'" :aria-pressed="selectedDayFilter === 'today'" :class="selectedDayFilter === 'today' ? 'bg-brand-royal text-white border-brand-royal' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Hari Ini (<span x-text="todayDayName"></span>)</button>
                             <template x-for="d in ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']" :key="'filter-' + d">
-                                <button type="button" @click="selectedDayFilter = d" :aria-pressed="selectedDayFilter === d" :class="selectedDayFilter === d ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press" x-text="d"></button>
+                                <button type="button" @click="selectedDayFilter = d" :aria-pressed="selectedDayFilter === d" :class="selectedDayFilter === d ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer" x-text="d"></button>
                             </template>
                         </div>
 
@@ -869,7 +869,7 @@
                             <div class="bg-white rounded-xl border border-slate-200 p-8 text-center anim-slide-up">
                                 <h3 class="text-sm font-bold text-slate-900">Akhir Pekan (<span x-text="todayDayName"></span>)</h3>
                                 <p class="text-xs text-slate-600 mt-1">Tidak ada jadwal perkuliahan reguler pada hari Sabtu dan Minggu.</p>
-                                <button type="button" @click="selectedDayFilter = 'all'" class="mt-4 min-h-[44px] px-4 py-2 bg-brand-royal hover:bg-brand-royalHover text-white text-xs font-bold rounded-lg btn-press">Lihat Semua Hari</button>
+                                <button type="button" @click="selectedDayFilter = 'all'" class="mt-4 min-h-[44px] px-4 py-2 bg-brand-royal hover:bg-brand-royalHover text-white text-xs font-bold rounded-lg btn-press cursor-pointer">Lihat Semua Hari</button>
                             </div>
                         </template>
 
@@ -930,7 +930,7 @@
                                                                             <div class="flex flex-col items-start gap-2 pt-0.5">
                                                                                 <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
                                                                                 <template x-if="role === 'mhs'">
-                                                                                    <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 btn-press">
+                                                                                    <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 btn-press cursor-pointer">
                                                                                         <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                                                                         <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
                                                                                     </button>
@@ -961,7 +961,7 @@
                                                                                     <div class="flex flex-col items-start gap-2">
                                                                                         <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
                                                                                         <template x-if="role === 'mhs'">
-                                                                                            <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 btn-press">
+                                                                                            <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 btn-press cursor-pointer">
                                                                                                 <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                                                                                 <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
                                                                                             </button>
@@ -1042,7 +1042,7 @@
                                 <label for="new-password-input" class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Baru</label>
                                 <input id="new-password-input" type="password" autocomplete="new-password" x-model="newPassword" placeholder="Minimal 6 karakter" class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-lg text-xs text-slate-900 focus:border-brand-royal transition-colors" required>
                             </div>
-                            <button type="submit" :disabled="isChangingPassword || newPassword.length < 6" class="w-full min-h-[44px] bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-xs font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 btn-press">
+                            <button type="submit" :disabled="isChangingPassword || newPassword.length < 6" class="w-full min-h-[44px] bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-xs font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 btn-press cursor-pointer">
                                 <span x-show="isChangingPassword" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
                                 <span x-text="isChangingPassword ? 'Menyimpan...' : 'Perbarui Kata Sandi'"></span>
                             </button>
@@ -1087,7 +1087,7 @@
                             <p class="text-xs font-bold text-emerald-900 mb-2">Rekomendasi Slot Kosong Kelas 2025C (Klik untuk Isi)</p>
                             <div class="flex flex-wrap gap-2">
                                 <template x-for="slot in recommendedFreeSlots" :key="slot.label">
-                                    <button type="button" @click="applyRecommendedSlot(slot)" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-700 text-emerald-900 hover:text-white border border-emerald-300 text-xs font-semibold btn-press">
+                                    <button type="button" @click="applyRecommendedSlot(slot)" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-700 text-emerald-900 hover:text-white border border-emerald-300 text-xs font-semibold btn-press cursor-pointer">
                                         <span x-text="slot.label"></span>
                                     </button>
                                 </template>
@@ -1195,8 +1195,8 @@
                     </div>
 
                     <div class="flex justify-end gap-2.5 pt-4 mt-4 border-t border-slate-200">
-                        <button type="button" @click="isModalAjukanOpen = false" class="min-h-[44px] px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 hover:bg-slate-50 btn-press">Batal</button>
-                        <button type="submit" class="min-h-[44px] px-5 py-2 bg-brand-royal hover:bg-brand-royalHover text-white rounded-lg text-xs font-bold btn-press">Kirim Pengajuan</button>
+                        <button type="button" @click="isModalAjukanOpen = false" class="min-h-[44px] px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 hover:bg-slate-50 btn-press cursor-pointer">Batal</button>
+                        <button type="submit" class="min-h-[44px] px-5 py-2 bg-brand-royal hover:bg-brand-royalHover text-white rounded-lg text-xs font-bold btn-press cursor-pointer">Kirim Pengajuan</button>
                     </div>
                 </form>
             </div>
@@ -1217,8 +1217,8 @@
                     <label for="reject-reason-input" class="block text-xs font-bold text-slate-800 mb-1.5">Alasan Penolakan</label>
                     <textarea id="reject-reason-input" x-model="rejectReason" class="w-full border border-slate-300 rounded-lg p-3 text-xs text-slate-900 focus:border-red-600 mb-4 resize-none bg-slate-50" rows="3" placeholder="Contoh: Jadwal yang diajukan bentrok dengan mata kuliah lain..." required></textarea>
                     <div class="flex justify-end gap-2.5">
-                        <button type="button" @click="isModalRejectOpen = false" class="min-h-[44px] px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 btn-press">Batal</button>
-                        <button type="button" @click="confirmReject" class="min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold btn-press">Konfirmasi Tolak</button>
+                        <button type="button" @click="isModalRejectOpen = false" class="min-h-[44px] px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 btn-press cursor-pointer">Batal</button>
+                        <button type="button" @click="confirmReject" class="min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold btn-press cursor-pointer">Konfirmasi Tolak</button>
                     </div>
                 </div>
             </div>
@@ -1236,8 +1236,8 @@
                 </div>
                 <p class="text-xs text-slate-600 mb-6 leading-relaxed">Apakah Anda yakin ingin keluar dari sistem PantauDos? Anda perlu masuk kembali untuk mengakses data jadwal dan voting kelas.</p>
                 <div class="flex justify-end gap-2.5">
-                    <button type="button" @click="isLogoutModalOpen = false" class="min-h-[44px] px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 hover:bg-slate-50 btn-press">Batal</button>
-                    <button type="button" @click="confirmLogout()" class="min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold btn-press">Ya, Keluar</button>
+                    <button type="button" @click="isLogoutModalOpen = false" class="min-h-[44px] px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 hover:bg-slate-50 btn-press cursor-pointer">Batal</button>
+                    <button type="button" @click="confirmLogout()" class="min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold btn-press cursor-pointer">Ya, Keluar</button>
                 </div>
             </div>
         </div>
