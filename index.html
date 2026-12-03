@@ -8,19 +8,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
+    <script>(function(){try{if(localStorage.getItem('pantaudos_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
     <script defer src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="app.js?v=4"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="bg-[#F5F7FA] text-slate-800 antialiased h-dvh overflow-hidden flex" x-data="pantaudos()" @keydown.escape.window="handleGlobalKeydown($event)">
+<body class="bg-[#E8EEF5] text-slate-800 antialiased h-dvh overflow-hidden flex" x-data="pantaudos()" @keydown.escape.window="handleGlobalKeydown($event)">
 
     <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
     <!-- TOAST NOTIFICATIONS -->
-    <div role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none">
+    <div role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-20 lg:bottom-4 right-4 z-[80] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none">
         <template x-for="toast in waToasts" :key="toast.id">
             <div class="pointer-events-auto surface-dark bg-[#0F172A] text-white p-4 rounded-xl shadow-lg border border-slate-700 hover:border-slate-500 transition-colors duration-150 flex items-start gap-3 anim-toast-in">
                 <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border"
@@ -129,7 +130,14 @@
             <footer class="text-xs text-slate-300">PantauDos &copy; 2026 &bull; Universitas Negeri Surabaya</footer>
         </div>
 
-        <div class="w-full lg:w-1/2 flex items-center justify-center bg-white p-6 sm:p-10">
+        <div class="w-full lg:w-1/2 flex items-center justify-center bg-white p-6 sm:p-10 relative">
+            <div class="absolute top-4 right-4 sm:top-6 sm:right-6">
+                <button type="button" x-data="{ dark: document.documentElement.getAttribute('data-theme') === 'dark' }" @pantaudos-theme.window="dark = ($event.detail === 'dark')" @click="dark = !dark; const next = dark ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('pantaudos_theme', next); } catch(e) {}; $dispatch('pantaudos-theme', next)" :aria-pressed="dark" :aria-label="dark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'" :title="dark ? 'Mode Terang' : 'Mode Gelap'" class="theme-toggle-btn min-w-[44px] min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 inline-flex items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer">
+                    <svg x-show="dark" x-cloak class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.07 6.07l-.71-.71M6.34 6.34l-.71-.71m12.73 0l-.71.71M6.34 17.66l-.71.71M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+                    <svg x-show="!dark" class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    <span x-text="dark ? 'Terang' : 'Gelap'"></span>
+                </button>
+            </div>
             <div class="w-full max-w-md anim-slide-up">
                 <div class="flex flex-col items-center mb-6 lg:hidden text-center">
                     <img src="logo unesa coy.png" alt="Logo Universitas Negeri Surabaya" width="72" height="72" fetchpriority="high" class="w-[72px] h-[72px] object-contain mb-2">
@@ -151,9 +159,15 @@
                             <label for="login-email" class="block text-xs font-semibold text-slate-800 mb-1.5">Email Kampus</label>
                             <input id="login-email" type="email" autocomplete="email" x-model="loginData.email" class="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:border-brand-royal transition-colors" placeholder="contoh: monica@unesa.ac.id" required>
                         </div>
-                        <div>
+                        <div x-data="{ showPass: false }">
                             <label for="login-password" class="block text-xs font-semibold text-slate-800 mb-1.5">Kata Sandi</label>
-                            <input id="login-password" type="password" autocomplete="current-password" x-model="loginData.password" class="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:border-brand-royal transition-colors" placeholder="Masukkan kata sandi" required>
+                            <div class="relative">
+                                <input id="login-password" :type="showPass ? 'text' : 'password'" autocomplete="current-password" x-model="loginData.password" class="w-full min-h-[44px] pl-3.5 pr-11 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:border-brand-royal transition-colors" placeholder="Masukkan kata sandi" required>
+                                <button type="button" @click="showPass = !showPass" :aria-pressed="showPass" :aria-label="showPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" class="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-slate-900 rounded-r-lg cursor-pointer">
+                                    <svg x-show="!showPass" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg x-show="showPass" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                </button>
+                            </div>
                         </div>
                         <button type="submit" :disabled="isLoggingIn" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-lg shadow-sm flex justify-center items-center gap-2 btn-press cursor-pointer">
                             <span x-show="isLoggingIn" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
@@ -260,19 +274,20 @@
         </aside>
 
         <!-- MAIN CONTENT -->
-        <div class="flex-1 flex flex-col h-full min-w-0 relative overflow-hidden bg-[#F5F7FA]">
+        <div class="flex-1 flex flex-col h-full min-w-0 relative overflow-hidden bg-[#E8EEF5]">
 
-            <header class="min-h-[64px] bg-white border-b border-slate-200 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-8 py-2 shrink-0 z-20 relative">
+            <header class="min-h-[64px] bg-white border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-8 py-2 shrink-0 z-20 relative">
                 <button type="button" @click="isSidebarOpen = true" :aria-expanded="isSidebarOpen" aria-controls="sidebar-nav" aria-label="Buka menu navigasi" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-800 hover:bg-slate-100 shrink-0 btn-press cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
 
-                <div class="flex-1 min-w-0 max-w-md relative" @click.outside="searchQuery = ''">
+                <div class="flex-1 min-w-0 max-w-md relative" @click.outside="searchQuery = ''" @keydown.window="if ($event.key === '/' && role !== null && !/INPUT|TEXTAREA|SELECT/.test($event.target.tagName) && !$event.metaKey && !$event.ctrlKey && !$event.altKey) { $event.preventDefault(); document.getElementById('global-schedule-search')?.focus(); }">
                     <label for="global-schedule-search" class="sr-only">Cari mata kuliah, nama dosen, ruang, atau hari</label>
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-600">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
                     <input id="global-schedule-search" type="search" x-model="searchQuery" class="w-full min-h-[44px] pl-9 pr-10 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-900 placeholder:text-slate-600 focus:bg-white focus:border-brand-royal transition-colors" placeholder="Cari matkul, dosen, ruang, hari...">
+                    <kbd x-show="searchQuery === ''" aria-hidden="true" class="hidden sm:inline-flex items-center justify-center pointer-events-none absolute inset-y-0 right-2.5 my-auto h-6 px-1.5 rounded border border-slate-300 bg-white text-[11px] font-bold text-slate-600">/</kbd>
                     <button type="button" x-show="searchQuery !== ''" @click="searchQuery = ''" aria-label="Bersihkan pencarian" class="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-slate-900 text-xs">
                         <span aria-hidden="true">&#10005;</span>
                     </button>
@@ -308,14 +323,22 @@
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" x-data="{ dark: document.documentElement.getAttribute('data-theme') === 'dark' }" @pantaudos-theme.window="dark = ($event.detail === 'dark')" @click="dark = !dark; const next = dark ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('pantaudos_theme', next); } catch(e) {}; $dispatch('pantaudos-theme', next)" :aria-pressed="dark" :aria-label="dark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'" :title="dark ? 'Mode Terang' : 'Mode Gelap'" class="theme-toggle-btn min-w-[44px] min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 inline-flex items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer">
+                        <svg x-show="dark" x-cloak class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.07 6.07l-.71-.71M6.34 6.34l-.71-.71m12.73 0l-.71.71M6.34 17.66l-.71.71M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+                        <svg x-show="!dark" class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        <span class="hidden md:inline" x-text="dark ? 'Terang' : 'Gelap'"></span>
+                    </button>
                     <template x-if="role === 'dosen' || role === 'pj'">
                         <button type="button" @click="resetAllDemoData" class="min-h-[44px] text-xs font-bold text-slate-700 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg border border-slate-300 hover:border-red-300 btn-press cursor-pointer">Reset</button>
                     </template>
                     <span class="hidden sm:inline-flex items-center text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-md uppercase" x-text="role === 'pj' ? 'PJ Kelas' : (role === 'dosen' ? 'Dosen' : 'Mahasiswa')"></span>
+                    <button type="button" @click="isProfileOpen = true; isSidebarOpen = false" aria-label="Buka profil saya" class="lg:hidden min-w-[44px] min-h-[44px] p-1 rounded-full flex items-center justify-center hover:bg-slate-100 btn-press cursor-pointer shrink-0">
+                        <img :src="getAvatar()" :alt="'Foto profil ' + getUserName()" width="34" height="34" class="w-[34px] h-[34px] rounded-full object-cover border-2 border-slate-300">
+                    </button>
                 </div>
             </header>
 
-            <main id="main-content" class="flex-1 min-h-0 p-4 sm:p-8 overflow-y-auto pb-24 custom-scrollbar">
+            <main id="main-content" @scroll="window.dispatchEvent(new CustomEvent('pantaudos-scroll', { detail: $el.scrollTop }))" class="flex-1 min-h-0 p-4 sm:p-8 overflow-y-auto pb-28 lg:pb-16 custom-scrollbar">
 
                 <!-- DATA LOADING STATE: SKELETON SHIMMER (R-27) -->
                 <div x-show="isInitialLoading" role="status" aria-live="polite" class="space-y-4 mb-6">
@@ -515,8 +538,11 @@
                                         <p class="text-xs text-slate-800 whitespace-pre-line bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono break-words" x-text="log.message"></p>
                                     </div>
                                 </div>
-                                <div class="shrink-0 flex items-center">
-                                    <button type="button" @click="copyText(log.message, 'Teks berhasil disalin.')" class="w-full md:w-auto min-h-[44px] px-4 py-2 border border-slate-300 hover:border-brand-royal hover:bg-blue-50 text-slate-800 hover:text-blue-700 rounded-lg text-xs font-semibold btn-press cursor-pointer">Salin Teks</button>
+                                <div class="shrink-0 flex items-center" x-data="{ copied: false, timer: null }">
+                                    <button type="button" @click="copyText(log.message, 'Teks berhasil disalin.'); copied = true; clearTimeout(timer); timer = setTimeout(() => copied = false, 2000)" :class="copied ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-300 hover:border-brand-royal hover:bg-blue-50 text-slate-800 hover:text-blue-700'" class="w-full md:w-auto min-h-[44px] px-4 py-2 border rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
+                                        <svg x-show="copied" class="w-4 h-4 text-emerald-700 anim-check-pop shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span x-text="copied ? 'Tersalin' : 'Salin Teks'"></span>
+                                    </button>
                                 </div>
                             </article>
                         </template>
@@ -529,54 +555,78 @@
 
                     <!-- RINGKASAN AKSI CEPAT (MOBILE & DESKTOP) -->
                     <section aria-label="Ringkasan aktivitas kelas" class="!mt-0 grid grid-cols-2 lg:grid-cols-4 gap-3">
-                        <div class="bg-white border border-slate-200 rounded-xl p-4">
-                            <p class="text-xs font-semibold text-slate-600">Hari Ini</p>
-                            <p class="text-base font-bold text-slate-900 mt-0.5" x-text="todayDayName"></p>
-                        </div>
+                        <button type="button" @click="selectedDayFilter = 'today'; document.getElementById('heading-tabel-jadwal')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="summary-card summary-card-blue summary-card-interactive rounded-xl p-4 text-left w-full group btn-press cursor-pointer">
+                            <span class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-600">Hari Ini</span>
+                                <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </span>
+                            <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="todayDayName"></span>
+                        </button>
 
                         <template x-if="role === 'pj'">
-                            <div class="bg-white border border-slate-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-slate-600">Usulan Pending</p>
-                                <p class="text-base font-bold text-slate-900 mt-0.5" x-text="pendingRequestsCount + ' Pengajuan'"></p>
-                            </div>
+                            <button type="button" @click="document.getElementById('heading-pj')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="summary-card summary-card-amber summary-card-interactive rounded-xl p-4 text-left w-full group btn-press cursor-pointer">
+                                <span class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-600">Usulan Pending</span>
+                                    <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </span>
+                                <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="pendingRequestsCount + ' Pengajuan'"></span>
+                            </button>
                         </template>
                         <template x-if="role === 'pj'">
-                            <div class="bg-white border border-slate-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-slate-600">Butuh Link GMeet</p>
-                                <p class="text-base font-bold text-slate-900 mt-0.5" x-text="gmeetNeededCount + ' Kelas'"></p>
-                            </div>
+                            <button type="button" @click="document.getElementById('heading-pj')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="summary-card summary-card-purple summary-card-interactive rounded-xl p-4 text-left w-full group btn-press cursor-pointer">
+                                <span class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-600">Butuh Link GMeet</span>
+                                    <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </span>
+                                <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="gmeetNeededCount + ' Kelas'"></span>
+                            </button>
                         </template>
 
                         <template x-if="role === 'mhs'">
-                            <div class="bg-white border border-slate-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-slate-600">Voting Belum Diisi</p>
-                                <p class="text-base font-bold text-slate-900 mt-0.5" x-text="unvotedPendingCount + ' Agenda'"></p>
-                            </div>
+                            <button type="button" @click="document.getElementById('heading-mhs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="summary-card summary-card-amber summary-card-interactive rounded-xl p-4 text-left w-full group btn-press cursor-pointer">
+                                <span class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-600">Voting Belum Diisi</span>
+                                    <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </span>
+                                <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="unvotedPendingCount + ' Agenda'"></span>
+                            </button>
                         </template>
                         <template x-if="role === 'mhs'">
-                            <div class="bg-white border border-slate-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-slate-600">Tugas Mandiri</p>
-                                <p class="text-base font-bold text-slate-900 mt-0.5" x-text="remainingTasksCount + ' Tersisa'"></p>
-                            </div>
+                            <button type="button" @click="activeMenu = 'async_board'" class="summary-card summary-card-purple summary-card-interactive rounded-xl p-4 text-left w-full group btn-press cursor-pointer">
+                                <span class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-600">Tugas Mandiri</span>
+                                    <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </span>
+                                <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="remainingTasksCount + ' Tersisa'"></span>
+                            </button>
                         </template>
 
                         <template x-if="role === 'dosen'">
-                            <div class="bg-white border border-slate-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-slate-600">Kelas Diampu</p>
-                                <p class="text-base font-bold text-slate-900 mt-0.5" x-text="myDosenCoursesCount + ' Mata Kuliah'"></p>
-                            </div>
+                            <button type="button" @click="document.getElementById('heading-dosen')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="summary-card summary-card-amber summary-card-interactive rounded-xl p-4 text-left w-full group btn-press cursor-pointer">
+                                <span class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-600">Kelas Diampu</span>
+                                    <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </span>
+                                <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="myDosenCoursesCount + ' Mata Kuliah'"></span>
+                            </button>
                         </template>
                         <template x-if="role === 'dosen'">
-                            <div class="bg-white border border-slate-200 rounded-xl p-4">
-                                <p class="text-xs font-semibold text-slate-600">Agenda Pribadi</p>
-                                <p class="text-base font-bold text-slate-900 mt-0.5" x-text="filteredAgendas.length + ' Catatan'"></p>
-                            </div>
+                            <button type="button" @click="document.getElementById('heading-dosen')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="summary-card summary-card-purple summary-card-interactive rounded-xl p-4 text-left w-full group btn-press cursor-pointer">
+                                <span class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-600">Agenda Pribadi</span>
+                                    <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </span>
+                                <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="filteredAgendas.length + ' Catatan'"></span>
+                            </button>
                         </template>
 
-                        <div class="bg-white border border-slate-200 rounded-xl p-4">
-                            <p class="text-xs font-semibold text-slate-600">Pengumuman Aktif</p>
-                            <p class="text-base font-bold text-slate-900 mt-0.5" x-text="announcements.length + ' Info'"></p>
-                        </div>
+                        <button type="button" @click="isAnnouncementsExpanded = true; $nextTick(() => document.getElementById('heading-pengumuman')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))" class="summary-card summary-card-emerald summary-card-interactive rounded-xl p-4 text-left w-full group btn-press cursor-pointer">
+                            <span class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-600">Pengumuman Aktif</span>
+                                <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </span>
+                            <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="announcements.length + ' Info'"></span>
+                        </button>
                     </section>
 
                     <!-- PAPAN PENGUMUMAN BERSAMA -->
@@ -824,8 +874,14 @@
                                                 <h4 class="text-lg font-bold text-slate-900" x-text="getCourse(req.scheduleId).dosen + ': ' + getCourse(req.scheduleId).course"></h4>
                                             </div>
                                             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                                                <button type="button" @click="generatePJChat(req)" class="min-h-[44px] px-3.5 py-2 bg-blue-50 border border-blue-300 text-blue-800 hover:bg-blue-100 rounded-lg text-xs font-bold btn-press cursor-pointer">Salin Draft WA Dosen</button>
-                                                <button type="button" @click="copyPollingLink(req)" class="min-h-[44px] px-3.5 py-2 bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-lg text-xs font-bold btn-press cursor-pointer">Salin Polling WA</button>
+                                                <button type="button" x-data="{ copied: false, timer: null }" @click="generatePJChat(req); copied = true; clearTimeout(timer); timer = setTimeout(() => copied = false, 2000)" :class="copied ? 'bg-emerald-50 border-emerald-600 text-emerald-800' : 'bg-blue-50 border-blue-300 text-blue-800 hover:bg-blue-100'" class="min-h-[44px] px-3.5 py-2 border rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
+                                                    <svg x-show="copied" class="w-4 h-4 text-emerald-700 anim-check-pop shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                    <span x-text="copied ? 'Tersalin' : 'Salin Draft WA Dosen'"></span>
+                                                </button>
+                                                <button type="button" x-data="{ copied: false, timer: null }" @click="copyPollingLink(req); copied = true; clearTimeout(timer); timer = setTimeout(() => copied = false, 2000)" :class="copied ? 'bg-emerald-700 border-emerald-700 text-white' : 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'" class="min-h-[44px] px-3.5 py-2 border rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
+                                                    <svg x-show="copied" class="w-4 h-4 text-white anim-check-pop shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                    <span x-text="copied ? 'Tersalin' : 'Salin Polling WA'"></span>
+                                                </button>
                                                 <button type="button" @click="openRejectModal(req.id)" class="min-h-[44px] px-3.5 py-2 bg-white border border-red-300 text-red-700 hover:bg-red-50 rounded-lg text-xs font-bold btn-press cursor-pointer">Tolak Usulan</button>
                                             </div>
                                         </div>
@@ -938,7 +994,7 @@
                                 <span aria-hidden="true" class="view-toggle-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-brand-royal shadow-sm pointer-events-none" :class="scheduleView === 'realtime' ? 'translate-x-full' : 'translate-x-0'"></span>
                                 <button type="button" @click="scheduleView = 'master'" :aria-pressed="scheduleView === 'master'" :class="scheduleView === 'master' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 btn-press cursor-pointer whitespace-nowrap">Jadwal Reguler</button>
                                 <button type="button" @click="scheduleView = 'realtime'" :aria-pressed="scheduleView === 'realtime'" :class="scheduleView === 'realtime' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-200 btn-press cursor-pointer whitespace-nowrap">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-300" :class="scheduleView === 'realtime' ? 'live-dot-pulse' : ''" aria-hidden="true"></span> Jadwal Live
+                                    <span class="w-2 h-2 rounded-full bg-emerald-300" :class="scheduleView === 'realtime' ? 'live-dot-pulse' : ''" aria-hidden="true"></span> Jadwal Terkini
                                 </button>
                             </div>
                         </div>
@@ -950,6 +1006,16 @@
                             <template x-for="d in ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']" :key="'filter-' + d">
                                 <button type="button" @click="selectedDayFilter = d" :aria-pressed="selectedDayFilter === d" :class="selectedDayFilter === d ? 'bg-brand-navy text-white border-brand-navy shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 day-filter-btn btn-press cursor-pointer" x-text="d"></button>
                             </template>
+                        </div>
+
+                        <!-- LEGENDA WARNA STATUS (JADWAL TERKINI) -->
+                        <div x-show="scheduleView === 'realtime'" x-transition.opacity class="mb-4 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-700">
+                            <span class="text-slate-600 font-bold uppercase tracking-wide">Keterangan:</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span> Sedang Berlangsung</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-royal shrink-0" aria-hidden="true"></span> Pindahan Masuk</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true"></span> Dialihkan</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700 shrink-0" aria-hidden="true"></span> Dosen Hadir</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-700 shrink-0" aria-hidden="true"></span> Tugas Mandiri</span>
                         </div>
 
                         <template x-if="selectedDayFilter === 'today' && filteredDayNames.length === 0">
@@ -997,19 +1063,99 @@
 
                         <div class="space-y-5 relative">
                             <template x-for="(dayName, idx) in filteredDayNames" :key="scheduleView + '-' + selectedDayFilter + '-' + dayName">
-                                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden anim-card-reveal" :style="'--stagger-index: ' + idx">
-                                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
-                                        <div class="flex items-center gap-2">
-                                            <h3 class="font-bold text-slate-900 text-sm" x-text="dayName"></h3>
-                                            <span class="text-xs font-medium text-slate-600" x-text="'(' + getDailySksLoad(dayName, null, scheduleView) + (scheduleView === 'master' ? ' SKS Reguler)' : ' SKS Aktif)')"></span>
+                                <div class="bg-white rounded-xl border overflow-hidden anim-card-reveal shadow-[0_1px_2px_rgba(15,23,42,0.05)]" :class="dayName === todayDayName ? 'border-brand-royal/60 ring-1 ring-brand-royal/20' : 'border-slate-200'" :style="'--stagger-index: ' + idx">
+                                    <div class="px-5 py-3.5 border-b flex flex-wrap justify-between items-center gap-2" :class="dayName === todayDayName ? 'day-header-today bg-brand-navy border-slate-800 text-white' : 'bg-slate-100/80 border-slate-200'">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h3 class="font-bold text-sm" :class="dayName === todayDayName ? 'text-white' : 'text-slate-900'" x-text="dayName"></h3>
+                                            <template x-if="dayName === todayDayName">
+                                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-royal text-white">Hari Ini</span>
+                                            </template>
+                                            <span class="text-xs font-medium" :class="dayName === todayDayName ? 'text-slate-300' : 'text-slate-600'" x-text="'(' + getDailySksLoad(dayName, null, scheduleView) + (scheduleView === 'master' ? ' SKS Reguler)' : ' SKS Aktif)')"></span>
                                         </div>
-                                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-md" :class="getSchedulesByDay(dayName).length > 0 ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-slate-100 text-slate-600'" x-text="getSchedulesByDay(dayName).length + ' Kelas'"></span>
+                                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-md" :class="dayName === todayDayName ? 'bg-white/10 text-slate-100 border border-white/20' : (getSchedulesByDay(dayName).length > 0 ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-slate-100 text-slate-600')" x-text="getSchedulesByDay(dayName).length + ' Kelas'"></span>
                                     </div>
                                     <div x-show="getSchedulesByDay(dayName).length === 0">
                                         <div class="p-6 text-center text-slate-600 text-xs">Tidak ada jadwal perkuliahan.</div>
                                     </div>
                                     <div x-show="getSchedulesByDay(dayName).length > 0">
-                                        <div class="overflow-x-auto custom-scrollbar">
+                                        <!-- MOBILE CARD VIEW (< sm) -->
+                                        <div class="sm:hidden divide-y divide-slate-200">
+                                            <template x-for="item in getSchedulesByDay(dayName)" :key="'card-' + item.uniqueKey">
+                                                <article class="p-4 space-y-3 transition-colors duration-200"
+                                                         :class="{ 'schedule-row-ongoing': isClassOngoing(item, dayName), 'bg-blue-50/40': scheduleView === 'realtime' && item.isMovedHere, 'opacity-65': scheduleView === 'realtime' && item.isMovedAway, 'bg-purple-50/30': scheduleView === 'realtime' && item.isAsyncTask, 'bg-emerald-50/30': scheduleView === 'realtime' && item.isHadir && !item.isMovedAway }">
+                                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                                        <span class="inline-block px-2.5 py-1 rounded-md border border-slate-300 bg-white text-xs font-bold text-slate-800" :class="item.isMovedAway ? 'line-through text-slate-600' : ''" x-text="item.displayTime"></span>
+                                                        <div class="flex flex-wrap items-center gap-1.5">
+                                                            <template x-if="isClassOngoing(item, dayName)">
+                                                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-300 text-[11px] font-bold anim-badge-pop">
+                                                                    <span class="w-2 h-2 rounded-full bg-red-600 live-dot-pulse" aria-hidden="true"></span> Berlangsung
+                                                                </span>
+                                                            </template>
+                                                            <span class="inline-block text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md" x-text="item.sks + ' SKS'"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h4 class="font-bold text-slate-900 text-sm leading-snug" :class="item.isMovedAway ? 'line-through text-slate-600' : ''" x-text="item.course"></h4>
+                                                        <p class="text-xs text-slate-700 font-medium mt-1" x-text="item.dosen"></p>
+                                                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                                            <span x-show="role === 'dosen' && isMyCourse(item.dosen)" class="inline-block text-[11px] font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">Dosen Pengajar</span>
+                                                            <template x-if="scheduleView === 'realtime' && item.isMovedHere"><span class="inline-block text-[11px] font-bold bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md border border-blue-200">Pindahan dari <span x-text="item.originalDay"></span></span></template>
+                                                            <template x-if="scheduleView === 'realtime' && item.isMovedAway"><span class="inline-block text-[11px] font-bold bg-amber-50 text-amber-900 px-2 py-0.5 rounded-md border border-amber-300">Pindah ke <span x-text="item.movedToDay + ' (' + item.movedToTime + ')'"></span></span></template>
+                                                        </div>
+                                                    </div>
+                                                    <div class="pt-2.5 border-t border-slate-200/80 text-xs">
+                                                        <template x-if="scheduleView === 'master'">
+                                                            <div class="space-y-2">
+                                                                <div class="flex items-center justify-between gap-2">
+                                                                    <span class="font-semibold text-slate-800" x-text="'Ruang ' + item.room"></span>
+                                                                    <span class="text-slate-600">Tatap Muka</span>
+                                                                </div>
+                                                                <template x-if="item.isHadir">
+                                                                    <div class="space-y-2 pt-0.5">
+                                                                        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
+                                                                        <template x-if="role === 'mhs'">
+                                                                            <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
+                                                                                <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                                                <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
+                                                                            </button>
+                                                                        </template>
+                                                                    </div>
+                                                                </template>
+                                                            </div>
+                                                        </template>
+                                                        <template x-if="scheduleView === 'realtime'">
+                                                            <div>
+                                                                <template x-if="item.isMovedAway"><span class="text-xs text-slate-600">Jadwal dialihkan.</span></template>
+                                                                <template x-if="item.isAsyncTask"><span class="inline-block text-[11px] font-semibold bg-purple-50 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-md">Tugas Mandiri</span></template>
+                                                                <template x-if="!item.isMovedAway && !item.isAsyncTask">
+                                                                    <div class="space-y-2">
+                                                                        <p class="font-semibold" :class="item.effectiveOnline ? 'text-emerald-800' : 'text-slate-800'" x-text="item.effectiveOnline ? 'Daring (Online)' : 'Ruang ' + item.room"></p>
+                                                                        <div class="flex flex-wrap gap-2">
+                                                                            <template x-if="item.effectiveOnline && item.gmeetLink"><a :href="item.gmeetLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 btn-press">Link GMeet</a></template>
+                                                                            <template x-if="item.effectiveOnline && !item.gmeetLink"><span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">Menunggu Link Meet</span></template>
+                                                                            <template x-if="item.isRescheduled"><a :href="getGoogleCalendarUrl(item)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 btn-press">+ Google Calendar</a></template>
+                                                                        </div>
+                                                                        <template x-if="item.isHadir">
+                                                                            <div class="space-y-2">
+                                                                                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
+                                                                                <template x-if="role === 'mhs'">
+                                                                                    <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
+                                                                                        <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                                                        <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
+                                                                                    </button>
+                                                                                </template>
+                                                                            </div>
+                                                                        </template>
+                                                                    </div>
+                                                                </template>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </article>
+                                            </template>
+                                        </div>
+                                        <!-- DESKTOP & TABLET TABLE VIEW (>= sm) -->
+                                        <div class="hidden sm:block overflow-x-auto custom-scrollbar">
                                             <table class="w-full min-w-[640px] text-left border-collapse text-xs">
                                                 <thead>
                                                     <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">
@@ -1107,6 +1253,39 @@
                     </section>
                 </div>
             </main>
+
+            <!-- FLOATING BACK TO TOP BUTTON -->
+            <button type="button" x-data="{ visible: false }" @pantaudos-scroll.window="visible = ($event.detail > 320)" x-show="visible" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-2 scale-95" @click="document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Kembali ke atas halaman" title="Kembali ke atas" class="fixed bottom-[72px] lg:bottom-6 right-4 lg:right-6 z-30 min-w-[44px] min-h-[44px] px-3 py-2 rounded-full bg-brand-navy hover:bg-slate-800 text-white border border-slate-700 shadow-lg inline-flex items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer back-to-top-btn">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7"/></svg>
+                <span class="hidden sm:inline">Ke Atas</span>
+            </button>
+
+            <!-- MOBILE BOTTOM NAVIGATION BAR (lg:hidden) -->
+            <nav aria-label="Navigasi cepat mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+                <div class="grid grid-cols-3">
+                    <button type="button" @click="activeMenu = 'dashboard'; isSidebarOpen = false" :aria-current="activeMenu === 'dashboard' ? 'page' : false" :class="activeMenu === 'dashboard' ? 'text-brand-royal font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'" class="relative min-h-[56px] py-2 px-2 flex flex-col items-center justify-center gap-1 text-[11px] transition-colors btn-press cursor-pointer">
+                        <span x-show="activeMenu === 'dashboard'" class="absolute top-0 inset-x-5 h-0.5 rounded-b-full bg-brand-royal" aria-hidden="true"></span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Jadwal</span>
+                    </button>
+                    <button type="button" @click="activeMenu = 'async_board'; isSidebarOpen = false" :aria-current="activeMenu === 'async_board' ? 'page' : false" :class="activeMenu === 'async_board' ? 'text-brand-royal font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'" class="relative min-h-[56px] py-2 px-2 flex flex-col items-center justify-center gap-1 text-[11px] transition-colors btn-press cursor-pointer">
+                        <span x-show="activeMenu === 'async_board'" class="absolute top-0 inset-x-5 h-0.5 rounded-b-full bg-brand-royal" aria-hidden="true"></span>
+                        <span class="relative inline-flex">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                            <span x-show="remainingTasksCount > 0" class="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-purple-700 text-white text-[10px] font-bold flex items-center justify-center" x-text="remainingTasksCount"></span>
+                        </span>
+                        <span>Tugas</span>
+                    </button>
+                    <button type="button" @click="activeMenu = 'wa_logs'; isSidebarOpen = false" :aria-current="activeMenu === 'wa_logs' ? 'page' : false" :class="activeMenu === 'wa_logs' ? 'text-brand-royal font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'" class="relative min-h-[56px] py-2 px-2 flex flex-col items-center justify-center gap-1 text-[11px] transition-colors btn-press cursor-pointer">
+                        <span x-show="activeMenu === 'wa_logs'" class="absolute top-0 inset-x-5 h-0.5 rounded-b-full bg-brand-royal" aria-hidden="true"></span>
+                        <span class="relative inline-flex">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                            <span x-show="waLogs.length > 0" class="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-700 text-white text-[10px] font-bold flex items-center justify-center" x-text="waLogs.length"></span>
+                        </span>
+                        <span>Log WA</span>
+                    </button>
+                </div>
+            </nav>
         </div>
 
         <!-- OFFCANVAS PROFILE PANEL -->
@@ -1160,9 +1339,15 @@
                         <h3 class="text-xs font-bold text-slate-700 uppercase mb-3">Keamanan</h3>
                         <div x-show="passwordFeedback.message" role="status" class="mb-3 p-3 rounded-lg border text-xs font-semibold" :class="passwordFeedback.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'" x-text="passwordFeedback.message"></div>
                         <form @submit.prevent="updatePassword" class="space-y-3">
-                            <div>
+                            <div x-data="{ showPass: false }">
                                 <label for="new-password-input" class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Baru</label>
-                                <input id="new-password-input" type="password" autocomplete="new-password" x-model="newPassword" placeholder="Minimal 6 karakter" class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-lg text-xs text-slate-900 focus:border-brand-royal transition-colors" required>
+                                <div class="relative">
+                                    <input id="new-password-input" :type="showPass ? 'text' : 'password'" autocomplete="new-password" x-model="newPassword" placeholder="Minimal 6 karakter" class="w-full min-h-[44px] pl-3 pr-11 py-2 border border-slate-300 rounded-lg text-xs text-slate-900 focus:border-brand-royal transition-colors" required>
+                                    <button type="button" @click="showPass = !showPass" :aria-pressed="showPass" :aria-label="showPass ? 'Sembunyikan kata sandi baru' : 'Tampilkan kata sandi baru'" class="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-slate-900 rounded-r-lg cursor-pointer">
+                                        <svg x-show="!showPass" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                        <svg x-show="showPass" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                    </button>
+                                </div>
                             </div>
                             <button type="submit" :disabled="isChangingPassword || newPassword.length < 6" class="w-full min-h-[44px] bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-xs font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 btn-press cursor-pointer">
                                 <span x-show="isChangingPassword" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>

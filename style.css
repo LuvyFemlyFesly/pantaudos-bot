@@ -490,3 +490,395 @@ textarea {
         text-decoration: line-through;
     }
 }
+
+/* ==========================================================================
+   REFINED LIGHT MODE ACCENTS (Summary Cards & Scrollbar Track)
+   ========================================================================== */
+::-webkit-scrollbar-track {
+    background: #E8EEF5;
+}
+
+.summary-card {
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.summary-card-blue {
+    background: linear-gradient(180deg, #F4F8FF 0%, #FFFFFF 100%);
+    border-color: #BFDBFE;
+    border-left: 4px solid #2563EB;
+}
+
+.summary-card-amber {
+    background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+    border-color: #FDE68A;
+    border-left: 4px solid #D97706;
+}
+
+.summary-card-purple {
+    background: linear-gradient(180deg, #FAF5FF 0%, #FFFFFF 100%);
+    border-color: #DDD6FE;
+    border-left: 4px solid #6D28D9;
+}
+
+.summary-card-emerald {
+    background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+    border-color: #A7F3D0;
+    border-left: 4px solid #047857;
+}
+
+/* ==========================================================================
+   DARK MODE THEME (html[data-theme="dark"] — WCAG AA Verified, R-25 & R-34)
+   ========================================================================== */
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .bg-\[\#E8EEF5\] {
+    background-color: #0B1120;
+    color: #E2E8F0;
+}
+
+/* Surfaces: Cards, Header, Modals, Profile Panel, Login Panel, Bottom Nav */
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .sm\:bg-white {
+    background-color: #111827;
+}
+
+/* Keep UNESA logo circle crisp white on dark panels */
+html[data-theme="dark"] .bg-brand-navy .rounded-full.bg-white {
+    background-color: #FFFFFF;
+}
+
+html[data-theme="dark"] .bg-white\/95 {
+    background-color: rgba(17, 24, 39, 0.95);
+}
+
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-50\/95,
+html[data-theme="dark"] .bg-slate-100,
+html[data-theme="dark"] .bg-slate-100\/80 {
+    background-color: #1E293B;
+}
+
+html[data-theme="dark"] .bg-slate-200 {
+    background-color: #334155;
+}
+
+html[data-theme="dark"] .day-header-today {
+    background-color: #172554;
+    border-bottom-color: #1E40AF;
+}
+
+/* Summary Cards in Dark Mode */
+html[data-theme="dark"] .summary-card {
+    background: #111827;
+    border-color: #334155;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .summary-card-blue {
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.14) 0%, #111827 100%);
+    border-color: #1E3A8A;
+    border-left: 4px solid #3B82F6;
+}
+
+html[data-theme="dark"] .summary-card-amber {
+    background: linear-gradient(180deg, rgba(217, 119, 6, 0.14) 0%, #111827 100%);
+    border-color: #78350F;
+    border-left: 4px solid #F59E0B;
+}
+
+html[data-theme="dark"] .summary-card-purple {
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.16) 0%, #111827 100%);
+    border-color: #4C1D95;
+    border-left: 4px solid #A78BFA;
+}
+
+html[data-theme="dark"] .summary-card-emerald {
+    background: linear-gradient(180deg, rgba(4, 120, 87, 0.16) 0%, #111827 100%);
+    border-color: #065F46;
+    border-left: 4px solid #34D399;
+}
+
+/* Borders & Dividers */
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .sm\:border-slate-200,
+html[data-theme="dark"] .border-slate-200\/80 {
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .border-slate-300 {
+    border-color: #475569;
+}
+
+html[data-theme="dark"] .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+html[data-theme="dark"] .sm\:divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #334155;
+}
+
+/* Text Hierarchy */
+html[data-theme="dark"] .text-slate-900 {
+    color: #F1F5F9;
+}
+
+html[data-theme="dark"] .text-slate-800 {
+    color: #E2E8F0;
+}
+
+html[data-theme="dark"] .text-slate-700 {
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .text-slate-600 {
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] .text-brand-royal {
+    color: #60A5FA;
+}
+
+/* Status Tints & Badges (AA >= 4.5:1) */
+html[data-theme="dark"] .bg-blue-50,
+html[data-theme="dark"] .bg-blue-50\/40,
+html[data-theme="dark"] .bg-blue-50\/50,
+html[data-theme="dark"] .bg-blue-50\/60 {
+    background-color: #172554;
+}
+
+html[data-theme="dark"] .border-blue-100,
+html[data-theme="dark"] .border-blue-200,
+html[data-theme="dark"] .border-blue-300 {
+    border-color: #1D4ED8;
+}
+
+html[data-theme="dark"] .text-blue-700,
+html[data-theme="dark"] .text-blue-800,
+html[data-theme="dark"] .text-blue-900 {
+    color: #93C5FD;
+}
+
+html[data-theme="dark"] .bg-indigo-50 {
+    background-color: #1E1B4B;
+}
+
+html[data-theme="dark"] .text-indigo-800 {
+    color: #C7D2FE;
+}
+
+html[data-theme="dark"] .bg-emerald-50,
+html[data-theme="dark"] .bg-emerald-50\/20,
+html[data-theme="dark"] .bg-emerald-50\/30 {
+    background-color: #064E3B;
+}
+
+html[data-theme="dark"] .border-emerald-200,
+html[data-theme="dark"] .border-emerald-300 {
+    border-color: #047857;
+}
+
+html[data-theme="dark"] .text-emerald-700,
+html[data-theme="dark"] .text-emerald-800,
+html[data-theme="dark"] .text-emerald-900,
+html[data-theme="dark"] .text-emerald-950 {
+    color: #6EE7B7;
+}
+
+html[data-theme="dark"] .bg-purple-50,
+html[data-theme="dark"] .bg-purple-50\/30 {
+    background-color: #2E1065;
+}
+
+html[data-theme="dark"] .border-purple-200,
+html[data-theme="dark"] .border-purple-300 {
+    border-color: #6D28D9;
+}
+
+html[data-theme="dark"] .text-purple-800,
+html[data-theme="dark"] .text-purple-900,
+html[data-theme="dark"] .text-purple-950 {
+    color: #DDD6FE;
+}
+
+html[data-theme="dark"] .bg-amber-50,
+html[data-theme="dark"] .bg-amber-100 {
+    background-color: #451A03;
+}
+
+html[data-theme="dark"] .border-amber-300,
+html[data-theme="dark"] .border-amber-400 {
+    border-color: #B45309;
+}
+
+html[data-theme="dark"] .text-amber-900 {
+    color: #FDE68A;
+}
+
+html[data-theme="dark"] .bg-red-50,
+html[data-theme="dark"] .bg-red-100 {
+    background-color: #450A0A;
+}
+
+html[data-theme="dark"] .border-red-200,
+html[data-theme="dark"] .border-red-300 {
+    border-color: #B91C1C;
+}
+
+html[data-theme="dark"] .text-red-700,
+html[data-theme="dark"] .text-red-800 {
+    color: #FCA5A5;
+}
+
+/* Interactive Buttons, Filter Chips & Hover States */
+html[data-theme="dark"] .day-filter-btn.bg-brand-navy {
+    background-color: #2563EB;
+    border-color: #3B82F6;
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] button.bg-slate-900 {
+    background-color: #2563EB;
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] button.bg-slate-900:hover:not(:disabled) {
+    background-color: #1D4ED8;
+}
+
+html[data-theme="dark"] .hover\:bg-slate-50:hover,
+html[data-theme="dark"] .hover\:bg-slate-50\/70:hover,
+html[data-theme="dark"] .hover\:bg-slate-100:hover,
+html[data-theme="dark"] .hover\:bg-slate-200\/60:hover {
+    background-color: #1E293B;
+}
+
+html[data-theme="dark"] .hover\:bg-blue-50:hover,
+html[data-theme="dark"] .hover\:bg-blue-50\/40:hover,
+html[data-theme="dark"] .hover\:bg-blue-100:hover {
+    background-color: #1E3A8A;
+}
+
+html[data-theme="dark"] .hover\:bg-red-50:hover {
+    background-color: #7F1D1D;
+}
+
+html[data-theme="dark"] .hover\:bg-purple-50:hover {
+    background-color: #3B0764;
+}
+
+html[data-theme="dark"] .hover\:bg-emerald-100:hover {
+    background-color: #065F46;
+}
+
+html[data-theme="dark"] .hover\:text-slate-900:hover {
+    color: #F8FAFC;
+}
+
+html[data-theme="dark"] .hover\:text-red-700:hover {
+    color: #FECACA;
+}
+
+html[data-theme="dark"] .hover\:text-blue-700:hover,
+html[data-theme="dark"] .hover\:text-blue-900:hover {
+    color: #BFDBFE;
+}
+
+html[data-theme="dark"] .theme-toggle-btn {
+    background-color: #1E293B;
+    border-color: #475569;
+    color: #F1F5F9;
+}
+
+html[data-theme="dark"] .theme-toggle-btn:hover {
+    background-color: #334155;
+}
+
+/* Ongoing Class Row Highlight in Dark Mode */
+html[data-theme="dark"] .schedule-row-ongoing {
+    background-color: rgba(127, 29, 29, 0.35);
+    box-shadow: inset 3px 0 0 #F87171;
+    animation: none;
+}
+
+/* Form Controls in Dark Mode */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: #1E293B;
+    border-color: #475569;
+    color: #F1F5F9;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] .focus\:bg-white:focus {
+    background-color: #0F172A;
+}
+
+/* Soften Empty State Illustration Backdrop Circles in Dark Mode */
+html[data-theme="dark"] svg circle[fill="#EFF6FF"] {
+    fill: #172554;
+}
+
+html[data-theme="dark"] svg circle[fill="#ECFDF5"] {
+    fill: #064E3B;
+}
+
+html[data-theme="dark"] svg circle[fill="#FFFBEB"] {
+    fill: #451A03;
+}
+
+/* Skeleton Shimmer, Focus Ring & Scrollbars in Dark Mode */
+html[data-theme="dark"] .skeleton-shimmer {
+    background: linear-gradient(90deg, #1E293B 25%, #334155 50%, #1E293B 75%);
+    background-size: 200% 100%;
+}
+
+html[data-theme="dark"] :where(button, a, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #60A5FA;
+    outline-offset: 2px;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+    background: #0B1120;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #64748B;
+}
+
+/* Interactive Summary Cards & Floating Back-to-Top Polish */
+.summary-card-interactive {
+    transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.summary-card-interactive:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="dark"] .summary-card-interactive:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .back-to-top-btn {
+    background-color: #2563EB;
+    border-color: #3B82F6;
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .back-to-top-btn:hover {
+    background-color: #1D4ED8;
+}
