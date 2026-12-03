@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=7">
     <script defer src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="app.js?v=4"></script>
@@ -22,7 +22,7 @@
     <!-- TOAST NOTIFICATIONS -->
     <div role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none">
         <template x-for="toast in waToasts" :key="toast.id">
-            <div class="pointer-events-auto surface-dark bg-[#0F172A] text-white p-4 rounded-xl shadow-lg border border-slate-700 flex items-start gap-3 anim-slide-up">
+            <div class="pointer-events-auto surface-dark bg-[#0F172A] text-white p-4 rounded-xl shadow-lg border border-slate-700 hover:border-slate-500 transition-colors duration-150 flex items-start gap-3 anim-toast-in">
                 <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border"
                      :class="{
                         'bg-emerald-950 text-emerald-300 border-emerald-700': toast.tone === 'success' || !toast.tone,
@@ -69,7 +69,7 @@
             </div>
 
             <div class="flex flex-col items-center justify-center my-auto text-center">
-                <div class="w-80 flex flex-col items-center mb-5" :class="{ 'study-anim-paused': isStudyAnimPaused }">
+                <div class="w-80 flex flex-col items-center mb-5">
                     <svg class="w-72 h-56" viewBox="0 0 360 270" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi mahasiswa Sistem Informasi sedang mengerjakan tugas di laptop">
                         <circle cx="180" cy="138" r="112" fill="#2563EB" fill-opacity="0.14" />
                         <circle cx="180" cy="138" r="84" fill="#047857" fill-opacity="0.09" />
@@ -121,9 +121,6 @@
                         <path class="study-steam-1" d="M280 184C280 180 283 180 283 176" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
                         <path class="study-steam-2" d="M288 184C288 180 291 180 291 176" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
                     </svg>
-                    <button type="button" @click="isStudyAnimPaused = !isStudyAnimPaused" :aria-pressed="isStudyAnimPaused" class="mt-2 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold btn-press cursor-pointer">
-                        <span x-text="isStudyAnimPaused ? 'Putar Animasi' : 'Jeda Animasi'"></span>
-                    </button>
                 </div>
                 <p class="text-2xl font-bold tracking-tight text-white mb-2">Sistem Informasi 2025C</p>
                 <p class="text-slate-300 text-sm max-w-sm leading-relaxed">Sistem manajemen jadwal perkuliahan, voting kelas pengganti, dan notifikasi WhatsApp terintegrasi.</p>
@@ -180,7 +177,12 @@
 
         <!-- MOBILE SIDEBAR BACKDROP -->
         <div x-show="isSidebarOpen"
-             x-transition.opacity
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
              @click="isSidebarOpen = false"
              aria-hidden="true"
              class="fixed inset-0 bg-brand-navy/60 z-30 lg:hidden"></div>
@@ -188,7 +190,7 @@
         <!-- SIDEBAR -->
         <aside id="sidebar-nav"
                :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-               class="fixed lg:static inset-y-0 left-0 w-64 bg-brand-navy flex flex-col justify-between h-full text-slate-200 border-r border-slate-800 shrink-0 z-40 transition-transform duration-200 ease-out">
+               class="fixed lg:static inset-y-0 left-0 w-64 bg-brand-navy flex flex-col justify-between h-full text-slate-200 border-r border-slate-800 shrink-0 z-40 transition-transform duration-200 drawer-slide-panel">
             <div class="overflow-y-auto custom-scrollbar">
                 <div class="h-16 flex items-center justify-between px-4 border-b border-white/10">
                     <div class="flex items-center gap-3">
@@ -275,29 +277,29 @@
                         <span aria-hidden="true">&#10005;</span>
                     </button>
 
-                    <div x-show="searchQuery.trim().length >= 2" x-transition class="absolute top-full left-0 w-full bg-white rounded-xl shadow-lg border border-slate-200 z-50 overflow-hidden max-h-96 overflow-y-auto custom-scrollbar mt-1">
-                        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex justify-between items-center text-xs font-bold text-slate-700">
+                    <div x-show="searchQuery.trim().length >= 2" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.99]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-[0.99]" class="absolute top-full left-0 w-full bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 border border-slate-200 z-50 overflow-hidden max-h-96 overflow-y-auto custom-scrollbar mt-2">
+                        <div class="sticky top-0 z-10 px-4 py-2.5 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200 flex justify-between items-center text-xs font-bold text-slate-700">
                             <span>Hasil Pencarian</span>
-                            <span class="text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md" x-text="liveSearchResults.length + ' Ditemukan'"></span>
+                            <span class="text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md" x-text="liveSearchResults.length + ' Ditemukan'"></span>
                         </div>
                         <template x-if="liveSearchResults.length === 0">
                             <div class="p-6 text-center text-xs text-slate-600">Tidak ada jadwal yang cocok dengan kata kunci "<span class="font-bold text-slate-900" x-text="searchQuery"></span>".</div>
                         </template>
                         <div class="divide-y divide-slate-200">
                             <template x-for="(item, idx) in liveSearchResults" :key="'search-' + item.id">
-                                <div class="p-3.5 hover:bg-slate-50 transition-colors flex justify-between items-start gap-3 anim-card-reveal" :style="'--stagger-index: ' + idx">
+                                <div class="p-3.5 sm:px-4 hover:bg-blue-50/40 transition-colors flex justify-between items-start gap-3 anim-card-reveal" :style="'--stagger-index: ' + idx">
                                     <div class="min-w-0">
                                         <div class="flex flex-wrap items-center gap-2 mb-1">
-                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700" x-text="item.isRescheduled ? (item.actualDay + ' (Pindah)') : item.day"></span>
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100" x-text="item.isRescheduled ? (item.actualDay + ' (Pindah)') : item.day"></span>
                                             <span class="text-xs font-semibold text-slate-600" x-text="item.isRescheduled ? item.actualTime : item.time"></span>
                                         </div>
                                         <p class="text-sm font-bold text-slate-900 leading-snug" x-text="item.course"></p>
                                         <p class="text-xs text-slate-600 mt-0.5"><span x-text="item.dosen"></span> &bull; <span class="font-medium text-slate-800" x-text="'Ruang: ' + item.room"></span></p>
                                     </div>
-                                    <div class="text-right shrink-0 space-y-1">
+                                    <div class="text-right shrink-0 space-y-1.5">
                                         <template x-if="item.isHadir"><span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir</span></template>
                                         <template x-if="item.isAsyncTask"><span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200">Tugas</span></template>
-                                        <template x-if="item.actualOnline && item.gmeetLink"><a :href="item.gmeetLink" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-blue-700 hover:underline">Link GMeet</a></template>
+                                        <template x-if="item.actualOnline && item.gmeetLink"><a :href="item.gmeetLink" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-blue-700 hover:underline btn-press">Link GMeet</a></template>
                                     </div>
                                 </div>
                             </template>
@@ -366,7 +368,7 @@
                         <p class="text-slate-600 text-xs mt-1">Kumpulan instruksi untuk kelas yang dialihkan menjadi tugas mandiri.</p>
                     </div>
                     <template x-if="getAsyncCourses().length === 0">
-                        <div class="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 text-center flex flex-col items-center" :class="{ 'study-anim-paused': isStudyAnimPaused }">
+                        <div class="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 text-center flex flex-col items-center">
                             <svg class="w-56 h-44 mb-3" viewBox="0 0 360 270" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi mahasiswa sedang belajar santai di laptop tanpa tugas tertunda">
                                 <circle cx="180" cy="138" r="108" fill="#EFF6FF" />
                                 <circle cx="180" cy="138" r="78" fill="#ECFDF5" />
@@ -406,21 +408,18 @@
                             </svg>
                             <h2 class="text-sm font-bold text-slate-900">Tidak ada tugas mandiri</h2>
                             <p class="text-xs text-slate-600 mt-1 max-w-sm mx-auto">Semua perkuliahan berjalan reguler atau belum ada pengalihan tugas dari dosen.</p>
-                            <button type="button" @click="isStudyAnimPaused = !isStudyAnimPaused" :aria-pressed="isStudyAnimPaused" class="mt-4 min-h-[40px] px-3.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold btn-press cursor-pointer">
-                                <span x-text="isStudyAnimPaused ? 'Putar Animasi' : 'Jeda Animasi'"></span>
-                            </button>
                         </div>
                     </template>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <template x-for="(item, idx) in getAsyncCourses()" :key="item.taskKey">
-                            <article class="bg-white rounded-xl border border-purple-200 flex flex-col justify-between overflow-hidden anim-card-reveal" :style="'--stagger-index: ' + idx">
-                                <div class="h-1 w-full bg-purple-700"></div>
+                            <article class="bg-white rounded-xl border flex flex-col justify-between overflow-hidden anim-card-reveal task-card-transition" :class="isTaskDone(item.taskKey) ? 'border-emerald-300 bg-emerald-50/20' : 'border-purple-200'" :style="'--stagger-index: ' + idx">
+                                <div class="h-1 w-full transition-colors duration-200" :class="isTaskDone(item.taskKey) ? 'bg-emerald-700' : 'bg-purple-700'"></div>
                                 <div class="p-5 sm:p-6">
                                     <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
                                         <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200" x-text="item.autoFallback ? 'Otomatis (Jadwal Ditolak)' : 'Instruksi Dosen'"></span>
                                         <span class="text-xs font-semibold text-slate-600" x-text="item.day + ', ' + item.time"></span>
                                     </div>
-                                    <h2 class="text-base font-bold text-slate-900" x-text="item.course"></h2>
+                                    <h2 class="text-base font-bold task-title-strike" :class="isTaskDone(item.taskKey) ? 'is-done text-slate-600' : 'text-slate-900'" x-text="item.course"></h2>
                                     <p class="text-xs text-slate-600 font-medium mb-4 mt-0.5" x-text="item.dosen + ' • ' + item.sks + ' SKS'"></p>
                                     <div class="bg-purple-50 border border-purple-200 rounded-lg p-3.5">
                                         <p class="text-xs font-bold text-purple-900 mb-1">Instruksi Tugas:</p>
@@ -448,32 +447,79 @@
                         <p class="text-slate-600 text-xs mt-1">Riwayat pesan sistem yang dikirim otomatis oleh bot.</p>
                     </div>
                     <template x-if="waLogs.length === 0">
-                        <div class="bg-white border border-slate-200 rounded-xl p-10 text-center">
+                        <div class="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 text-center flex flex-col items-center anim-slide-up">
+                            <svg class="w-56 h-44 mb-3" viewBox="0 0 360 270" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi mahasiswa memegang ponsel menunggu notifikasi WhatsApp">
+                                <circle cx="180" cy="138" r="106" fill="#ECFDF5" />
+                                <circle cx="180" cy="138" r="76" fill="#EFF6FF" />
+                                <!-- Floating WA Bubble -->
+                                <g class="wa-bubble-float">
+                                    <rect x="236" y="48" width="82" height="44" rx="12" fill="#047857"/>
+                                    <path d="M246 90L238 100L258 92Z" fill="#047857"/>
+                                    <circle class="wa-dot-1" cx="261" cy="70" r="4" fill="#FFFFFF"/>
+                                    <circle class="wa-dot-2" cx="277" cy="70" r="4" fill="#FFFFFF"/>
+                                    <circle class="wa-dot-3" cx="293" cy="70" r="4" fill="#FFFFFF"/>
+                                </g>
+                                <!-- Mini Status Pill -->
+                                <rect x="42" y="62" width="72" height="36" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+                                <circle cx="58" cy="80" r="5" fill="#047857"/>
+                                <rect x="69" y="75" width="34" height="4" rx="2" fill="#1E293B"/>
+                                <rect x="69" y="83" width="24" height="3.5" rx="1.75" fill="#94A3B8"/>
+                                <!-- Student Torso -->
+                                <path d="M122 222C122 184 146 158 180 158C214 158 238 184 238 222H122Z" fill="#2563EB"/>
+                                <path d="M162 159L180 188L198 159" fill="#EAB308"/>
+                                <path d="M169 159L180 176L191 159" fill="#1E3A8A"/>
+                                <!-- Student Head -->
+                                <g class="study-head">
+                                    <rect x="171" y="134" width="18" height="24" rx="6" fill="#FDBA74"/>
+                                    <circle cx="180" cy="114" r="28" fill="#FDBA74"/>
+                                    <path d="M152 110C152 84 208 84 208 110C202 100 192 96 180 96C168 96 158 100 152 110Z" fill="#111622"/>
+                                    <rect x="164" y="110" width="12" height="8" rx="3" stroke="#1E293B" stroke-width="2" fill="#FFFFFF" fill-opacity="0.35"/>
+                                    <rect x="184" y="110" width="12" height="8" rx="3" stroke="#1E293B" stroke-width="2" fill="#FFFFFF" fill-opacity="0.35"/>
+                                    <line x1="176" y1="114" x2="184" y2="114" stroke="#1E293B" stroke-width="2"/>
+                                    <path d="M174 127Q180 132 186 127" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                                </g>
+                                <!-- Smartphone in Hand -->
+                                <g class="wa-phone-tilt">
+                                    <rect x="214" y="150" width="34" height="58" rx="7" fill="#111622" stroke="#475569" stroke-width="2"/>
+                                    <rect x="219" y="158" width="24" height="40" rx="3" fill="#1E293B"/>
+                                    <rect class="study-code-1" x="223" y="165" width="16" height="4" rx="2" fill="#6EE7B7"/>
+                                    <rect class="study-code-2" x="223" y="173" width="12" height="4" rx="2" fill="#94A3B8"/>
+                                    <rect class="study-code-3" x="223" y="181" width="15" height="4" rx="2" fill="#60A5FA"/>
+                                    <circle cx="215" cy="192" r="7" fill="#FDBA74"/>
+                                    <circle cx="247" cy="186" r="6.5" fill="#FDBA74"/>
+                                </g>
+                                <rect x="76" y="222" width="208" height="10" rx="5" fill="#CBD5E1"/>
+                            </svg>
                             <h2 class="text-sm font-bold text-slate-900">Belum ada riwayat notifikasi</h2>
-                            <p class="text-xs text-slate-600 mt-1">Pesan otomatis yang dikirim ke grup WhatsApp kelas akan tercatat di sini.</p>
+                            <p class="text-xs text-slate-600 mt-1 max-w-sm mx-auto">Pesan otomatis yang dikirim ke grup WhatsApp kelas akan tercatat di sini.</p>
                         </div>
                     </template>
-                    <div x-show="waLogs.length > 0" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                        <div class="divide-y divide-slate-200">
-                            <template x-for="log in waLogs" :key="log.id">
-                                <div class="p-4 sm:p-5 flex flex-col md:flex-row justify-between gap-4">
-                                    <div class="flex items-start gap-3 min-w-0">
+                    <div x-show="waLogs.length > 0" class="space-y-3 sm:space-y-0 sm:bg-white sm:rounded-xl sm:border sm:border-slate-200 sm:overflow-hidden sm:divide-y sm:divide-slate-200">
+                        <template x-for="(log, idx) in waLogs" :key="log.id">
+                            <article class="bg-white sm:bg-transparent rounded-xl sm:rounded-none border border-slate-200 sm:border-0 p-4 sm:p-5 flex flex-col md:flex-row justify-between gap-3 sm:gap-4 anim-card-reveal" :style="'--stagger-index: ' + idx">
+                                <div class="min-w-0 flex-1 space-y-2.5 sm:space-y-0 sm:flex sm:items-start sm:gap-3">
+                                    <div class="flex items-center gap-2.5 sm:block">
                                         <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold text-sm shrink-0 border border-emerald-200" aria-hidden="true">W</div>
-                                        <div class="min-w-0 flex-1">
-                                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                                                <span class="text-xs font-bold text-slate-900" x-text="log.target"></span>
-                                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">Terkirim</span>
-                                                <span class="text-xs text-slate-600" x-text="log.time"></span>
-                                            </div>
-                                            <p class="text-xs text-slate-800 whitespace-pre-line bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono break-words" x-text="log.message"></p>
+                                        <div class="flex flex-wrap items-center gap-1.5 sm:hidden min-w-0">
+                                            <span class="text-xs font-bold text-slate-900" x-text="log.target"></span>
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">Terkirim</span>
+                                            <span class="text-[11px] text-slate-600 w-full" x-text="log.time"></span>
                                         </div>
                                     </div>
-                                    <div class="shrink-0 flex items-center">
-                                        <button type="button" @click="copyText(log.message, 'Teks berhasil disalin.')" class="min-h-[44px] px-4 py-2 border border-slate-300 hover:border-brand-royal hover:bg-blue-50 text-slate-800 hover:text-blue-700 rounded-lg text-xs font-semibold btn-press cursor-pointer">Salin Teks</button>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="hidden sm:flex flex-wrap items-center gap-2 mb-1.5">
+                                            <span class="text-xs font-bold text-slate-900" x-text="log.target"></span>
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">Terkirim</span>
+                                            <span class="text-xs text-slate-600" x-text="log.time"></span>
+                                        </div>
+                                        <p class="text-xs text-slate-800 whitespace-pre-line bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono break-words" x-text="log.message"></p>
                                     </div>
                                 </div>
-                            </template>
-                        </div>
+                                <div class="shrink-0 flex items-center">
+                                    <button type="button" @click="copyText(log.message, 'Teks berhasil disalin.')" class="w-full md:w-auto min-h-[44px] px-4 py-2 border border-slate-300 hover:border-brand-royal hover:bg-blue-50 text-slate-800 hover:text-blue-700 rounded-lg text-xs font-semibold btn-press cursor-pointer">Salin Teks</button>
+                                </div>
+                            </article>
+                        </template>
                     </div>
                 </section>
 
@@ -554,7 +600,7 @@
                                         <p class="text-xs text-slate-300 text-center py-2">Belum ada pengumuman terbaru.</p>
                                     </template>
                                     <template x-for="ann in announcements" :key="ann.id">
-                                        <div class="bg-white/5 border border-white/10 rounded-lg p-3.5 flex items-start justify-between gap-3 anim-slide-up">
+                                        <div class="bg-white/5 hover:bg-white/10 transition-colors duration-200 border border-white/10 rounded-lg p-3.5 flex items-start justify-between gap-3 anim-slide-up">
                                             <div class="min-w-0 flex-1">
                                                 <div class="flex flex-wrap items-center gap-2 mb-1.5">
                                                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-md" :class="(ann.sender || '').includes('PJ') ? 'bg-blue-950 text-blue-200 border border-blue-800' : 'bg-emerald-950 text-emerald-200 border border-emerald-800'" x-text="ann.sender"></span>
@@ -722,7 +768,47 @@
                                     </div>
                                 </template>
                                 <template x-if="getPendingRequests().length === 0 && getApprovedRequestsNeedingGmeet().length === 0">
-                                    <div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-600 text-xs">Tidak ada pengajuan jadwal yang membutuhkan tindakan Anda.</div>
+                                    <div class="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 text-center flex flex-col items-center anim-slide-up">
+                                        <svg class="w-52 h-40 mb-3" viewBox="0 0 360 270" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi PJ kelas memegang papan centang menandakan semua jadwal sudah terkendali">
+                                            <circle cx="180" cy="138" r="106" fill="#EFF6FF" />
+                                            <circle cx="180" cy="138" r="76" fill="#ECFDF5" />
+                                            <!-- Floating Verified Badge -->
+                                            <g class="pj-check-pulse">
+                                                <circle cx="280" cy="64" r="22" fill="#047857"/>
+                                                <path d="M270 64L277 71L291 57" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </g>
+                                            <!-- PJ Torso -->
+                                            <path d="M124 222C124 184 148 158 182 158C216 158 240 184 240 222H124Z" fill="#1E3A8A"/>
+                                            <path d="M164 159L182 188L200 159" fill="#EAB308"/>
+                                            <path d="M171 159L182 176L193 159" fill="#111622"/>
+                                            <!-- PJ Head -->
+                                            <g class="study-head">
+                                                <rect x="173" y="134" width="18" height="24" rx="6" fill="#FDBA74"/>
+                                                <circle cx="182" cy="114" r="28" fill="#FDBA74"/>
+                                                <path d="M154 110C154 84 210 84 210 110C204 100 194 96 182 96C170 96 160 100 154 110Z" fill="#111622"/>
+                                                <rect x="166" y="110" width="12" height="8" rx="3" stroke="#1E293B" stroke-width="2" fill="#FFFFFF" fill-opacity="0.35"/>
+                                                <rect x="186" y="110" width="12" height="8" rx="3" stroke="#1E293B" stroke-width="2" fill="#FFFFFF" fill-opacity="0.35"/>
+                                                <line x1="178" y1="114" x2="186" y2="114" stroke="#1E293B" stroke-width="2"/>
+                                                <path d="M175 126Q182 132 189 126" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                                            </g>
+                                            <!-- Clipboard with Checkmarks -->
+                                            <g class="pj-clipboard-sway">
+                                                <rect x="148" y="168" width="68" height="58" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2.5"/>
+                                                <rect x="167" y="161" width="30" height="12" rx="4" fill="#2563EB"/>
+                                                <circle cx="164" cy="187" r="5" fill="#047857"/>
+                                                <path d="M161.5 187L163.5 189L166.5 185" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <rect x="175" y="184.5" width="30" height="5" rx="2.5" fill="#1E293B"/>
+                                                <circle cx="164" cy="205" r="5" fill="#047857"/>
+                                                <path d="M161.5 205L163.5 207L166.5 203" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <rect x="175" y="202.5" width="24" height="5" rx="2.5" fill="#64748B"/>
+                                                <circle cx="147" cy="196" r="7" fill="#FDBA74"/>
+                                                <circle cx="217" cy="196" r="7" fill="#FDBA74"/>
+                                            </g>
+                                            <rect x="76" y="222" width="208" height="10" rx="5" fill="#CBD5E1"/>
+                                        </svg>
+                                        <h4 class="text-sm font-bold text-slate-900">Semua pengajuan sudah beres</h4>
+                                        <p class="text-xs text-slate-600 mt-1 max-w-sm mx-auto">Tidak ada pengajuan jadwal atau permintaan link Google Meet yang membutuhkan tindakan Anda.</p>
+                                    </div>
                                 </template>
                                 <template x-for="req in getPendingRequests()" :key="req.id">
                                     <article class="bg-white border border-slate-200 rounded-xl overflow-hidden">
@@ -848,25 +934,61 @@
                                 <h2 id="heading-tabel-jadwal" class="text-lg font-bold text-slate-900">Jadwal Perkuliahan S1 SI 2025 C</h2>
                                 <p class="text-xs text-slate-600 mt-0.5">Pantau jadwal reguler dan pembaruan jadwal perkuliahan.</p>
                             </div>
-                            <div class="inline-flex p-1 bg-slate-200 rounded-full border border-slate-300 self-start md:self-auto" role="group" aria-label="Mode tampilan jadwal">
-                                <button type="button" @click="scheduleView = 'master'" :aria-pressed="scheduleView === 'master'" :class="scheduleView === 'master' ? 'bg-brand-royal text-white' : 'text-slate-700 hover:text-slate-900'" class="min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold btn-press cursor-pointer">Jadwal Reguler</button>
-                                <button type="button" @click="scheduleView = 'realtime'" :aria-pressed="scheduleView === 'realtime'" :class="scheduleView === 'realtime' ? 'bg-brand-royal text-white' : 'text-slate-700 hover:text-slate-900'" class="min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 btn-press cursor-pointer">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-300" aria-hidden="true"></span> Jadwal Live
+                            <div class="relative inline-grid grid-cols-2 p-1 bg-slate-200 rounded-full border border-slate-300 self-start md:self-auto" role="group" aria-label="Mode tampilan jadwal">
+                                <span aria-hidden="true" class="view-toggle-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-brand-royal shadow-sm pointer-events-none" :class="scheduleView === 'realtime' ? 'translate-x-full' : 'translate-x-0'"></span>
+                                <button type="button" @click="scheduleView = 'master'" :aria-pressed="scheduleView === 'master'" :class="scheduleView === 'master' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 btn-press cursor-pointer whitespace-nowrap">Jadwal Reguler</button>
+                                <button type="button" @click="scheduleView = 'realtime'" :aria-pressed="scheduleView === 'realtime'" :class="scheduleView === 'realtime' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-200 btn-press cursor-pointer whitespace-nowrap">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-300" :class="scheduleView === 'realtime' ? 'live-dot-pulse' : ''" aria-hidden="true"></span> Jadwal Live
                                 </button>
                             </div>
                         </div>
 
                         <!-- FILTER HARI CEPAT (OPTIMALISASI MOBILE) -->
                         <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-4 custom-scrollbar" role="group" aria-label="Filter hari perkuliahan">
-                            <button type="button" @click="selectedDayFilter = 'all'" :aria-pressed="selectedDayFilter === 'all'" :class="selectedDayFilter === 'all' ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Semua Hari</button>
-                            <button type="button" @click="selectedDayFilter = 'today'" :aria-pressed="selectedDayFilter === 'today'" :class="selectedDayFilter === 'today' ? 'bg-brand-royal text-white border-brand-royal' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Hari Ini (<span x-text="todayDayName"></span>)</button>
+                            <button type="button" @click="selectedDayFilter = 'all'" :aria-pressed="selectedDayFilter === 'all'" :class="selectedDayFilter === 'all' ? 'bg-brand-navy text-white border-brand-navy shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 day-filter-btn btn-press cursor-pointer">Semua Hari</button>
+                            <button type="button" @click="selectedDayFilter = 'today'" :aria-pressed="selectedDayFilter === 'today'" :class="selectedDayFilter === 'today' ? 'bg-brand-royal text-white border-brand-royal shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 day-filter-btn btn-press cursor-pointer">Hari Ini (<span x-text="todayDayName"></span>)</button>
                             <template x-for="d in ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']" :key="'filter-' + d">
-                                <button type="button" @click="selectedDayFilter = d" :aria-pressed="selectedDayFilter === d" :class="selectedDayFilter === d ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer" x-text="d"></button>
+                                <button type="button" @click="selectedDayFilter = d" :aria-pressed="selectedDayFilter === d" :class="selectedDayFilter === d ? 'bg-brand-navy text-white border-brand-navy shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold shrink-0 day-filter-btn btn-press cursor-pointer" x-text="d"></button>
                             </template>
                         </div>
 
                         <template x-if="selectedDayFilter === 'today' && filteredDayNames.length === 0">
-                            <div class="bg-white rounded-xl border border-slate-200 p-8 text-center anim-slide-up">
+                            <div class="bg-white rounded-xl border border-slate-200 p-8 sm:p-10 text-center flex flex-col items-center anim-slide-up">
+                                <svg class="w-56 h-44 mb-3" viewBox="0 0 360 270" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi mahasiswa bersantai di akhir pekan dengan laptop tertutup dan secangkir kopi hangat">
+                                    <circle cx="180" cy="138" r="106" fill="#EFF6FF" />
+                                    <circle cx="180" cy="138" r="76" fill="#FFFBEB" />
+                                    <!-- Weekend Calendar Card -->
+                                    <rect x="36" y="52" width="72" height="56" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+                                    <rect x="36" y="52" width="72" height="18" rx="7" fill="#2563EB"/>
+                                    <rect x="50" y="80" width="44" height="6" rx="3" fill="#047857"/>
+                                    <rect x="56" y="92" width="32" height="5" rx="2.5" fill="#94A3B8"/>
+                                    <!-- Student Torso -->
+                                    <path d="M124 214C124 178 148 154 182 154C216 154 240 178 240 214H124Z" fill="#2563EB"/>
+                                    <path d="M164 155L182 184L200 155" fill="#EAB308"/>
+                                    <path d="M171 155L182 172L193 155" fill="#1E3A8A"/>
+                                    <!-- Student Head (relaxed smile) -->
+                                    <g class="study-head">
+                                        <rect x="173" y="132" width="18" height="24" rx="6" fill="#FDBA74"/>
+                                        <circle cx="182" cy="112" r="28" fill="#FDBA74"/>
+                                        <path d="M154 108C154 82 210 82 210 108C204 98 194 94 182 94C170 94 160 98 154 108Z" fill="#111622"/>
+                                        <path d="M167 112Q172 108 177 112" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+                                        <path d="M187 112Q192 108 197 112" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+                                        <path d="M174 125Q182 132 190 125" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+                                    </g>
+                                    <!-- Desk Surface -->
+                                    <rect x="48" y="214" width="264" height="12" rx="6" fill="#CBD5E1"/>
+                                    <!-- Closed Laptop on Desk -->
+                                    <rect x="116" y="203" width="104" height="11" rx="4" fill="#1E293B"/>
+                                    <rect x="124" y="199" width="88" height="5" rx="2.5" fill="#64748B"/>
+                                    <!-- Coffee Mug & Steam -->
+                                    <g class="weekend-cup-lift">
+                                        <rect x="246" y="184" width="28" height="28" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+                                        <path d="M274 191H280C282.8 191 285 193.2 285 196V200C285 202.8 282.8 205 280 205H274" stroke="#475569" stroke-width="2.5"/>
+                                        <circle cx="245" cy="202" r="7" fill="#FDBA74"/>
+                                    </g>
+                                    <path class="study-steam-1" d="M255 177C255 173 258 173 258 168" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+                                    <path class="study-steam-2" d="M264 177C264 173 267 173 267 168" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
                                 <h3 class="text-sm font-bold text-slate-900">Akhir Pekan (<span x-text="todayDayName"></span>)</h3>
                                 <p class="text-xs text-slate-600 mt-1">Tidak ada jadwal perkuliahan reguler pada hari Sabtu dan Minggu.</p>
                                 <button type="button" @click="selectedDayFilter = 'all'" class="mt-4 min-h-[44px] px-4 py-2 bg-brand-royal hover:bg-brand-royalHover text-white text-xs font-bold rounded-lg btn-press cursor-pointer">Lihat Semua Hari</button>
@@ -899,13 +1021,13 @@
                                                 </thead>
                                                 <tbody class="divide-y divide-slate-200">
                                                     <template x-for="item in getSchedulesByDay(dayName)" :key="item.uniqueKey">
-                                                        <tr class="transition-colors hover:bg-slate-50/70"
-                                                            :class="{ 'bg-blue-50/40': scheduleView === 'realtime' && item.isMovedHere, 'opacity-65': scheduleView === 'realtime' && item.isMovedAway, 'bg-purple-50/30': scheduleView === 'realtime' && item.isAsyncTask, 'bg-emerald-50/30': scheduleView === 'realtime' && item.isHadir && !item.isMovedAway }">
+                                                        <tr class="transition-colors duration-200 hover:bg-slate-50/70"
+                                                            :class="{ 'schedule-row-ongoing': isClassOngoing(item, dayName), 'bg-blue-50/40': scheduleView === 'realtime' && item.isMovedHere, 'opacity-65': scheduleView === 'realtime' && item.isMovedAway, 'bg-purple-50/30': scheduleView === 'realtime' && item.isAsyncTask, 'bg-emerald-50/30': scheduleView === 'realtime' && item.isHadir && !item.isMovedAway }">
                                                             <td class="py-4 px-5 align-top font-bold text-slate-800 space-y-1.5">
                                                                 <span class="inline-block px-2.5 py-1 rounded-md border border-slate-300 bg-white" :class="item.isMovedAway ? 'line-through text-slate-600' : ''"><span x-text="item.displayTime"></span></span>
                                                                 <template x-if="isClassOngoing(item, dayName)">
-                                                                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-300 text-[11px] font-bold">
-                                                                        <span class="w-2 h-2 rounded-full bg-red-600" aria-hidden="true"></span> Sedang Berlangsung
+                                                                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-300 text-[11px] font-bold anim-badge-pop">
+                                                                        <span class="w-2 h-2 rounded-full bg-red-600 live-dot-pulse" aria-hidden="true"></span> Sedang Berlangsung
                                                                     </div>
                                                                 </template>
                                                             </td>
@@ -989,8 +1111,8 @@
 
         <!-- OFFCANVAS PROFILE PANEL -->
         <div x-show="isProfileOpen" role="dialog" aria-modal="true" aria-labelledby="dialog-profile-title" class="fixed inset-0 z-[70] flex justify-end" x-cloak>
-            <div class="absolute inset-0 bg-brand-navy/60" x-transition.opacity @click="isProfileOpen = false" aria-hidden="true"></div>
-            <div class="relative w-full max-w-sm bg-white h-full shadow-2xl flex flex-col transform overflow-y-auto custom-scrollbar pb-16" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
+            <div class="absolute inset-0 bg-brand-navy/60" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="isProfileOpen = false" aria-hidden="true"></div>
+            <div class="relative w-full max-w-sm bg-white h-full shadow-2xl flex flex-col transform overflow-y-auto custom-scrollbar pb-16 drawer-slide-panel" x-transition:enter="transition duration-200" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
                 <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                     <h2 id="dialog-profile-title" class="text-lg font-bold text-slate-900">Profil Saya</h2>
                     <button type="button" @click="isProfileOpen = false" aria-label="Tutup panel profil" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors">
@@ -1054,8 +1176,8 @@
 
         <!-- MODAL AJUKAN PERUBAHAN -->
         <div x-show="isModalAjukanOpen" role="dialog" aria-modal="true" aria-labelledby="dialog-ajukan-title" class="fixed inset-0 z-[75] flex items-center justify-center p-4" x-cloak>
-            <div class="absolute inset-0 bg-brand-navy/60" x-transition.opacity @click="isModalAjukanOpen = false" aria-hidden="true"></div>
-            <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-xl border border-slate-200 z-10 max-h-[90dvh] overflow-y-auto custom-scrollbar p-5 sm:p-6 pb-10 anim-slide-up">
+            <div class="absolute inset-0 bg-brand-navy/60" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="isModalAjukanOpen = false" aria-hidden="true"></div>
+            <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-xl border border-slate-200 z-10 max-h-[90dvh] overflow-y-auto custom-scrollbar p-5 sm:p-6 pb-10 modal-panel-transition" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-2" x-transition:enter-end="opacity-100 scale-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100 translate-y-0" x-transition:leave-end="opacity-0 scale-95 translate-y-2">
                 <div class="border-b border-slate-200 pb-3 mb-4 flex justify-between items-center">
                     <h2 id="dialog-ajukan-title" class="font-bold text-slate-900 text-base">Ajukan Perubahan Jadwal</h2>
                     <button type="button" @click="isModalAjukanOpen = false" aria-label="Tutup modal pengajuan jadwal" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-bold">
@@ -1204,8 +1326,8 @@
 
         <!-- MODAL PJ: TOLAK -->
         <div x-show="isModalRejectOpen" role="dialog" aria-modal="true" aria-labelledby="dialog-reject-title" class="fixed inset-0 z-[75] flex items-center justify-center p-4" x-cloak>
-            <div class="absolute inset-0 bg-brand-navy/60" x-transition.opacity @click="isModalRejectOpen = false" aria-hidden="true"></div>
-            <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-sm border border-slate-200 z-10 overflow-hidden p-5 sm:p-6 anim-slide-up">
+            <div class="absolute inset-0 bg-brand-navy/60" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="isModalRejectOpen = false" aria-hidden="true"></div>
+            <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-sm border border-slate-200 z-10 overflow-hidden p-5 sm:p-6 modal-panel-transition" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-2" x-transition:enter-end="opacity-100 scale-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100 translate-y-0" x-transition:leave-end="opacity-0 scale-95 translate-y-2">
                 <div class="border-b border-red-200 pb-3 mb-4 flex justify-between items-center">
                     <h2 id="dialog-reject-title" class="font-bold text-red-800 text-sm">Penolakan Usulan Perubahan Jadwal</h2>
                     <button type="button" @click="isModalRejectOpen = false" aria-label="Tutup modal penolakan" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg text-red-700 hover:bg-red-50">
@@ -1226,8 +1348,8 @@
 
         <!-- MODAL KONFIRMASI LOGOUT -->
         <div x-show="isLogoutModalOpen" role="dialog" aria-modal="true" aria-labelledby="dialog-logout-title" class="fixed inset-0 z-[75] flex items-center justify-center p-4" x-cloak>
-            <div class="absolute inset-0 bg-brand-navy/60" x-transition.opacity @click="isLogoutModalOpen = false" aria-hidden="true"></div>
-            <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-sm border border-slate-200 z-10 p-6 anim-slide-up">
+            <div class="absolute inset-0 bg-brand-navy/60" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="isLogoutModalOpen = false" aria-hidden="true"></div>
+            <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-sm border border-slate-200 z-10 p-6 modal-panel-transition" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-2" x-transition:enter-end="opacity-100 scale-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100 translate-y-0" x-transition:leave-end="opacity-0 scale-95 translate-y-2">
                 <div class="flex items-center gap-3 mb-4">
                     <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0" aria-hidden="true">
                         <svg class="w-5 h-5 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>

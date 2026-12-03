@@ -222,11 +222,15 @@ textarea {
     }
 
     .btn-press {
-        transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .btn-press:not(:disabled):active {
-        transform: scale(0.97);
+        transform: scale(0.98);
+    }
+
+    .modal-panel-transition {
+        transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .polling-bar-transition {
@@ -282,6 +286,188 @@ textarea {
     .study-anim-paused {
         animation-play-state: paused !important;
     }
+
+    /* 1. Sliding Pill Toggle & Filter Hari (MOTION 2, R-19) */
+    .view-toggle-pill {
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: transform;
+    }
+
+    .day-filter-btn {
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 2. Highlight Halus Kelas Sedang Berlangsung (Finite <5s, WCAG 2.2.2 / R-39) */
+    @keyframes ongoingRowHighlight {
+        0% {
+            background-color: rgba(254, 226, 226, 0.85);
+        }
+        100% {
+            background-color: rgba(254, 242, 242, 0.55);
+        }
+    }
+
+    @keyframes liveDotBreath {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        50% {
+            transform: scale(1.35);
+            opacity: 0.45;
+        }
+    }
+
+    .schedule-row-ongoing {
+        box-shadow: inset 3px 0 0 #DC2626;
+        background-color: rgba(254, 242, 242, 0.55);
+        animation: ongoingRowHighlight 0.65s ease-out forwards;
+    }
+
+    .live-dot-pulse {
+        animation: liveDotBreath 1.5s ease-in-out 3;
+    }
+
+    /* 3. Slide-in Drawer & Panel Profil (MOTION 2) */
+    .drawer-slide-panel {
+        transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 4. Transisi Interaktif Tugas Mandiri */
+    .task-card-transition {
+        transition: border-color 0.22s ease, background-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    .task-title-strike {
+        position: relative;
+        display: inline-block;
+        transition: color 0.2s ease;
+    }
+
+    .task-title-strike::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 52%;
+        height: 1.5px;
+        background-color: currentColor;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .task-title-strike.is-done::after {
+        transform: scaleX(1);
+    }
+
+    /* 5. Toast Notification Masuk Lebih Halus */
+    @keyframes toastSlideIn {
+        from {
+            transform: translate3d(14px, 6px, 0) scale(0.98);
+            opacity: 0;
+        }
+        to {
+            transform: translate3d(0, 0, 0) scale(1);
+            opacity: 1;
+        }
+    }
+
+    .anim-toast-in {
+        animation: toastSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 6. Karakter SVG Empty States (Log WA, Agenda PJ, Akhir Pekan) */
+    @keyframes waBubbleFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-4px);
+        }
+    }
+
+    @keyframes waDotFade {
+        0%, 100% {
+            opacity: 0.3;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+
+    @keyframes waPhoneTilt {
+        0%, 100% {
+            transform: rotate(0deg);
+        }
+        50% {
+            transform: rotate(-2.5deg);
+        }
+    }
+
+    @keyframes pjClipboardSway {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-2px) rotate(1.2deg);
+        }
+    }
+
+    @keyframes pjCheckPulse {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 0.9;
+        }
+        50% {
+            transform: scale(1.08);
+            opacity: 1;
+        }
+    }
+
+    @keyframes weekendCupLift {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-3px);
+        }
+    }
+
+    .wa-bubble-float {
+        animation: waBubbleFloat 3.4s ease-in-out infinite;
+    }
+
+    .wa-dot-1 {
+        animation: waDotFade 1.8s ease-in-out infinite;
+    }
+
+    .wa-dot-2 {
+        animation: waDotFade 1.8s ease-in-out 0.35s infinite;
+    }
+
+    .wa-dot-3 {
+        animation: waDotFade 1.8s ease-in-out 0.7s infinite;
+    }
+
+    .wa-phone-tilt {
+        transform-origin: 226px 195px;
+        animation: waPhoneTilt 3.6s ease-in-out infinite;
+    }
+
+    .pj-clipboard-sway {
+        transform-origin: 185px 195px;
+        animation: pjClipboardSway 3.8s ease-in-out infinite;
+    }
+
+    .pj-check-pulse {
+        transform-origin: 280px 64px;
+        animation: pjCheckPulse 3.2s ease-in-out infinite;
+    }
+
+    .weekend-cup-lift {
+        animation: weekendCupLift 3.6s ease-in-out infinite;
+    }
 }
 
 /* Respect Reduced Motion Preference (R-39) */
@@ -293,5 +479,14 @@ textarea {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+
+    .schedule-row-ongoing {
+        box-shadow: inset 3px 0 0 #DC2626;
+        background-color: rgba(254, 242, 242, 0.55);
+    }
+
+    .task-title-strike.is-done {
+        text-decoration: line-through;
     }
 }
