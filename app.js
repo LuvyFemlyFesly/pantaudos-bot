@@ -1,22 +1,24 @@
 // app.js
-tailwind.config = {
-    theme: {
-        extend: {
-            fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
-            colors: {
-                brand: {
-                    navy: '#111622',
-                    royal: '#2563EB',
-                    royalHover: '#1D4ED8',
-                    amber: '#B45309',
-                    green: '#047857',
-                    neon: '#6EE7B7',
-                    red: '#DC2626'
+if (typeof tailwind !== 'undefined') {
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                colors: {
+                    brand: {
+                        navy: '#111622',
+                        royal: '#2563EB',
+                        royalHover: '#1D4ED8',
+                        amber: '#B45309',
+                        green: '#047857',
+                        neon: '#6EE7B7',
+                        red: '#DC2626'
+                    }
                 }
             }
         }
-    }
-};
+    };
+}
 
 const SUPABASE_URL = 'https://nkkaqrbolzsvuecxwxql.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_CkSko1s38RVWDD5-ZTtiwQ_Wt5XIQL3';
@@ -24,7 +26,8 @@ const WA_BOT_BASE_URL = 'https://bot.pantaudos.app';
 const TARGET_WA_GROUP_ID = '120363412150102602@g.us';
 const QUORUM_THRESHOLD = 18; // 50% + 1 dari 34 Mahasiswa
 
-const DEFAULT_HOLIDAYS_2026 = {
+const DEFAULT_HOLIDAYS = {
+    // 2026
     '2026-01-01': 'Tahun Baru 2026 Masehi',
     '2026-01-16': 'Isra Mikraj Nabi Muhammad SAW',
     '2026-02-17': 'Tahun Baru Imlek 2577 Kongzili',
@@ -41,8 +44,27 @@ const DEFAULT_HOLIDAYS_2026 = {
     '2026-06-16': 'Tahun Baru Islam 1448 H',
     '2026-08-17': 'Hari Kemerdekaan Republik Indonesia',
     '2026-08-25': 'Maulid Nabi Muhammad SAW',
-    '2026-12-25': 'Hari Raya Natal'
+    '2026-12-25': 'Hari Raya Natal',
+    // 2027 (estimasi kalender nasional)
+    '2027-01-01': 'Tahun Baru 2027 Masehi',
+    '2027-01-05': 'Isra Mikraj Nabi Muhammad SAW',
+    '2027-02-06': 'Tahun Baru Imlek 2578 Kongzili',
+    '2027-03-09': 'Hari Suci Nyepi Tahun Baru Saka 1949',
+    '2027-03-10': 'Hari Raya Idul Fitri 1448 H',
+    '2027-03-11': 'Hari Raya Idul Fitri 1448 H',
+    '2027-03-26': 'Wafat Yesus Kristus',
+    '2027-03-28': 'Kebangkitan Yesus Kristus (Paskah)',
+    '2027-05-01': 'Hari Buruh Internasional',
+    '2027-05-06': 'Kenaikan Yesus Kristus',
+    '2027-05-17': 'Hari Raya Idul Adha 1448 H',
+    '2027-05-20': 'Hari Raya Waisak 2571 BE',
+    '2027-06-01': 'Hari Lahir Pancasila',
+    '2027-06-06': 'Tahun Baru Islam 1449 H',
+    '2027-08-15': 'Maulid Nabi Muhammad SAW',
+    '2027-08-17': 'Hari Kemerdekaan Republik Indonesia',
+    '2027-12-25': 'Hari Raya Natal'
 };
+const DEFAULT_HOLIDAYS_2026 = DEFAULT_HOLIDAYS;
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -79,6 +101,8 @@ window.pantaudos = function () {
         agendas: [],
         requests: [],
         waLogs: [],
+        waLogSearch: '',
+        waLogCategory: 'all',
         completedTasks: [],
         hasUserVoted: {},
         attendedClasses: {},
@@ -92,8 +116,12 @@ window.pantaudos = function () {
 
         isModalAjukanOpen: false,
         isModalRejectOpen: false,
+        isModalHistoryOpen: false,
         isLogoutModalOpen: false,
         isProfileOpen: false,
+        browserNotifEnabled: false,
+        notifPermission: (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'),
+        notifiedClassKeys: {},
         isUploadingAvatar: false,
         newPassword: '',
         isChangingPassword: false,
@@ -101,8 +129,11 @@ window.pantaudos = function () {
         isInitialLoading: true,
         isLoadingData: false,
         loadError: '',
+        lastSyncedAt: '',
         pendingReload: false,
         realtimeChannel: null,
+        inFlightVotes: {},
+        inFlightAttend: {},
 
         selectedClass: null,
         selectedReqId: null,
@@ -113,7 +144,9 @@ window.pantaudos = function () {
             opt2: { date: '', day: '', time: '', isOnline: 'false' },
             askPjForGmeet: false,
             gmeetLink: '',
-            taskNote: ''
+            taskNote: '',
+            taskDeadline: '',
+            taskLink: ''
         },
 
         async init() {
@@ -125,13 +158,51 @@ window.pantaudos = function () {
             ]);
             this.isInitialLoading = false;
             this.$nextTick(() => {
-                document.getElementById('main-content')?.scrollTo({ top: 0 });
+                if (!this.focusPollFromQuery()) {
+                    document.getElementById('main-content')?.scrollTo({ top: 0 });
+                }
             });
             this.listenToRealtimeChanges();
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && this.role) {
+                    this.loadAllData();
+                    this.checkBotStatus();
+                }
+            });
             setInterval(() => {
                 this.checkBotStatus();
                 this.currentTimeTick = Date.now();
+                this.checkUpcomingClassNotification();
             }, 15000);
+        },
+
+        focusPollFromQuery() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const pollParam = params.get('poll');
+                if (!pollParam || !this.role) return false;
+                this.activeMenu = 'dashboard';
+                const targetId = this.role === 'pj' ? 'heading-pj' : (this.role === 'mhs' ? 'mhs-voting-section' : 'heading-tabel-jadwal');
+                setTimeout(() => {
+                    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 150);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        },
+
+        async getBotAuthHeaders() {
+            const headers = { 'Content-Type': 'application/json' };
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session?.access_token) {
+                    headers.Authorization = `Bearer ${session.access_token}`;
+                }
+            } catch (e) {
+                console.warn('Gagal mengambil token sesi untuk bot WA:', e);
+            }
+            return headers;
         },
 
         getStorageKey(baseKey) {
@@ -145,6 +216,8 @@ window.pantaudos = function () {
                 this.isModalAjukanOpen = false;
             } else if (this.isModalRejectOpen) {
                 this.isModalRejectOpen = false;
+            } else if (this.isModalHistoryOpen) {
+                this.isModalHistoryOpen = false;
             } else if (this.isLogoutModalOpen) {
                 this.isLogoutModalOpen = false;
             } else if (this.isProfileOpen) {
@@ -205,10 +278,12 @@ window.pantaudos = function () {
                 this.completedTasks = JSON.parse(localStorage.getItem(this.getStorageKey('pd_done_tasks'))) || [];
                 this.hasUserVoted = JSON.parse(localStorage.getItem(this.getStorageKey('pd_has_voted'))) || {};
                 this.attendedClasses = JSON.parse(localStorage.getItem(this.getStorageKey('pd_attended_classes'))) || {};
+                this.browserNotifEnabled = localStorage.getItem(this.getStorageKey('pd_browser_notif')) === 'true';
             } catch (e) {
                 this.completedTasks = [];
                 this.hasUserVoted = {};
                 this.attendedClasses = {};
+                this.browserNotifEnabled = false;
             }
         },
 
@@ -257,6 +332,10 @@ window.pantaudos = function () {
             }
             this.isLoadingData = true;
             this.loadError = '';
+            const prevHadirMap = {};
+            this.masterSchedules.forEach(s => { prevHadirMap[s.id] = Boolean(s.isHadir ?? s.is_hadir); });
+            const prevTopAnnId = this.announcements[0]?.id || null;
+            const wasInitial = this.isInitialLoading;
 
             try {
                 const [schedulesRes, reqsRes, agndsRes, logsRes, annsRes] = await Promise.all([
@@ -304,11 +383,38 @@ window.pantaudos = function () {
                         gmeetLink: r.gmeet_link,
                         rejectReason: r.reject_reason
                     }));
+
+                    if (this.currentUserEmail) {
+                        const emailKey = this.currentUserEmail.toLowerCase().trim();
+                        let updatedVotes = false;
+                        this.requests.forEach(r => {
+                            if (r.votes?.voters?.[emailKey] && !this.hasUserVoted[r.id]) {
+                                this.hasUserVoted[r.id] = true;
+                                updatedVotes = true;
+                            }
+                        });
+                        if (updatedVotes) {
+                            localStorage.setItem(this.getStorageKey('pd_has_voted'), JSON.stringify(this.hasUserVoted));
+                        }
+                    }
                 }
 
                 if (agndsRes.data) this.agendas = agndsRes.data;
                 if (logsRes.data) this.waLogs = logsRes.data;
                 if (annsRes.data) this.announcements = annsRes.data;
+                this.lastSyncedAt = new Date().toTimeString().slice(0, 5) + ' WIB';
+
+                if (!wasInitial && this.role) {
+                    this.masterSchedules.forEach(s => {
+                        if (!prevHadirMap[s.id] && s.isHadir) {
+                            this.notifyBrowser('Dosen Sudah Hadir', `${s.dosen} mengonfirmasi kehadiran kelas ${s.course}.`);
+                        }
+                    });
+                    const newestAnn = this.announcements[0];
+                    if (newestAnn && prevTopAnnId && newestAnn.id !== prevTopAnnId) {
+                        this.notifyBrowser(`Pengumuman Baru (${newestAnn.sender})`, newestAnn.message);
+                    }
+                }
             } catch (err) {
                 console.error('Gagal memuat data dari Supabase:', err);
                 this.loadError = 'Gagal menyinkronkan data dari database. Periksa koneksi internet Anda lalu coba muat ulang.';
@@ -369,7 +475,9 @@ window.pantaudos = function () {
                 this.loginData.email = '';
                 this.loginData.password = '';
                 this.$nextTick(() => {
-                    document.getElementById('main-content')?.scrollTo({ top: 0 });
+                    if (!this.focusPollFromQuery()) {
+                        document.getElementById('main-content')?.scrollTo({ top: 0 });
+                    }
                 });
             } catch (err) {
                 this.authError = err.message || 'Email atau password salah!';
@@ -391,6 +499,7 @@ window.pantaudos = function () {
                 console.error('Logout error:', e);
             }
             this.isLogoutModalOpen = false;
+            this.isModalHistoryOpen = false;
             this.role = null;
             this.currentUserEmail = null;
             this.currentUserTargetDosen = null;
@@ -399,6 +508,8 @@ window.pantaudos = function () {
             this.completedTasks = [];
             this.hasUserVoted = {};
             this.attendedClasses = {};
+            this.browserNotifEnabled = false;
+            this.notifiedClassKeys = {};
         },
 
         getAvatar() {
@@ -408,16 +519,24 @@ window.pantaudos = function () {
         },
 
         async uploadAvatar(event) {
-            const file = event.target.files?.[0];
+            const inputEl = event.target;
+            const file = inputEl?.files?.[0];
             if (!file) return;
+            const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+            if (!allowedTypes.includes(file.type)) {
+                this.showFeedback('Format Tidak Didukung', 'Gunakan gambar berformat PNG atau JPG/JPEG.', 'warning');
+                inputEl.value = '';
+                return;
+            }
             if (file.size > 2 * 1024 * 1024) {
                 this.showFeedback('Unggah Foto Gagal', 'Ukuran gambar maksimal 2MB.', 'warning');
+                inputEl.value = '';
                 return;
             }
 
             this.isUploadingAvatar = true;
             try {
-                const fileExt = file.name.split('.').pop();
+                const fileExt = file.type === 'image/png' ? 'png' : 'jpg';
                 const fileName = `${this.currentUserEmail.split('@')[0]}-${Date.now()}.${fileExt}`;
 
                 const { error: uploadErr } = await supabaseClient.storage
@@ -441,6 +560,7 @@ window.pantaudos = function () {
                 this.showFeedback('Unggah Foto Gagal', 'Gagal mengunggah foto: ' + err.message, 'error');
             } finally {
                 this.isUploadingAvatar = false;
+                if (inputEl) inputEl.value = '';
             }
         },
 
@@ -522,24 +642,32 @@ window.pantaudos = function () {
             const isLocal = targetName === 'Sistem Internal' || targetName === 'Clipboard Sistem';
 
             if (!isLocal) {
-                await supabaseClient.from('wa_logs').insert([{
+                const { error: logErr } = await supabaseClient.from('wa_logs').insert([{
                     id: Date.now(),
                     target: targetName,
                     time: timeStr,
                     message: message
                 }]);
-                this.loadAllData();
+                if (logErr) {
+                    console.error('Gagal menyimpan wa_logs:', logErr.message);
+                } else {
+                    this.loadAllData();
+                }
             }
 
             this.showFeedback(targetName, message, tone);
 
             if (TARGET_WA_GROUP_ID && !isLocal) {
                 try {
-                    await fetch(`${WA_BOT_BASE_URL}/send-message`, {
+                    const headers = await this.getBotAuthHeaders();
+                    const res = await fetch(`${WA_BOT_BASE_URL}/send-message`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers,
                         body: JSON.stringify({ target_id: TARGET_WA_GROUP_ID, message: message })
                     });
+                    if (!res.ok) {
+                        console.warn('Bot WA merespons non-OK saat kirim pesan:', res.status);
+                    }
                 } catch (e) {
                     console.error('Gagal integrasi WA:', e);
                 }
@@ -550,13 +678,32 @@ window.pantaudos = function () {
             this.waToasts = this.waToasts.filter(t => t.id !== id);
         },
 
-        copyText(text, alertMsg) {
-            navigator.clipboard.writeText(text);
-            this.showFeedback('Clipboard Sistem', alertMsg || 'Teks berhasil disalin.', 'success');
+        async copyText(text, alertMsg) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    if (!ok) throw new Error('execCommand copy gagal');
+                }
+                this.showFeedback('Clipboard Sistem', alertMsg || 'Teks berhasil disalin.', 'success');
+            } catch (err) {
+                console.error('Gagal menyalin teks:', err);
+                this.showFeedback('Salin Gagal', 'Browser menolak akses clipboard. Silakan salin teks secara manual.', 'warning');
+            }
         },
 
         async postAnnouncement() {
-            if (!this.newAnnouncementText.trim()) {
+            const cleanMsg = this.newAnnouncementText.trim();
+            if (!cleanMsg) {
                 this.showFeedback('Pengumuman Kosong', 'Isi teks pengumuman terlebih dahulu sebelum mengirim.', 'warning');
                 return;
             }
@@ -569,16 +716,20 @@ window.pantaudos = function () {
                 sender = `Dosen ${foundCourse ? foundCourse.course : 'Pengampu'}`;
             }
 
-            await supabaseClient.from('announcements').insert([{
+            const { error } = await supabaseClient.from('announcements').insert([{
                 id: Date.now(),
-                message: this.newAnnouncementText.trim(),
+                message: cleanMsg,
                 sender: sender,
                 timestamp: new Date().toLocaleDateString('id-ID')
             }]);
+            if (error) {
+                this.showFeedback('Gagal Menyimpan', 'Pengumuman gagal disimpan ke database: ' + error.message, 'error');
+                return;
+            }
 
             this.triggerWaNotification(
                 'Grup WA Kelas S1 SI 2025 C',
-                `[PENGUMUMAN PENTING]\nDari: ${sender}\n\n${this.newAnnouncementText.trim()}`
+                `[PENGUMUMAN PENTING]\nDari: ${sender}\n\n${cleanMsg}`
             );
 
             this.newAnnouncementText = '';
@@ -586,7 +737,11 @@ window.pantaudos = function () {
         },
 
         async deleteAnnouncement(id) {
-            await supabaseClient.from('announcements').delete().eq('id', id);
+            const { error } = await supabaseClient.from('announcements').delete().eq('id', id);
+            if (error) {
+                this.showFeedback('Gagal Menghapus', 'Pengumuman gagal dihapus: ' + error.message, 'error');
+                return;
+            }
             await this.loadAllData();
         },
 
@@ -598,7 +753,9 @@ window.pantaudos = function () {
                 opt2: { date: '', day: '', time: '', isOnline: 'false' },
                 askPjForGmeet: false,
                 gmeetLink: '',
-                taskNote: ''
+                taskNote: '',
+                taskDeadline: '',
+                taskLink: ''
             };
             this.isModalAjukanOpen = true;
         },
@@ -734,6 +891,250 @@ window.pantaudos = function () {
             return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
         },
 
+        get nextClassTodaySummary() {
+            const _tick = this.currentTimeTick;
+            const today = this.todayDayName;
+            const weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            if (!weekdays.includes(today)) return 'Akhir pekan, tidak ada kelas';
+
+            const activeToday = [];
+            if (this.scheduleView === 'master') {
+                this.masterSchedules.filter(s => s.day === today).forEach(s => {
+                    activeToday.push({ ...s, displayTime: s.time });
+                });
+            } else {
+                this.mergedSchedules.forEach(item => {
+                    if (item.isAsyncTask) return;
+                    const effDay = item.isRescheduled ? item.actualDay : item.day;
+                    if (effDay === today) {
+                        activeToday.push({ ...item, displayTime: item.isRescheduled ? item.actualTime : item.time });
+                    }
+                });
+            }
+
+            if (activeToday.length === 0) return 'Tidak ada jadwal kuliah';
+
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+            let ongoing = null;
+            let nextItem = null;
+            let nextStart = Infinity;
+
+            activeToday.forEach(item => {
+                const range = this.parseTimeRangeToMinutes(item.displayTime || item.time, (item.sks || 3) * 50);
+                if (!range) return;
+                if (nowMins >= range.start && nowMins <= range.end) {
+                    ongoing = item;
+                } else if (range.start > nowMins && range.start < nextStart) {
+                    nextStart = range.start;
+                    nextItem = item;
+                }
+            });
+
+            if (ongoing) return `Berlangsung: ${ongoing.course}`;
+            if (nextItem) {
+                const startStr = (nextItem.displayTime || nextItem.time || '').slice(0, 5);
+                const diff = nextStart - nowMins;
+                const eta = diff <= 60 ? ` (${diff} mnt lagi)` : '';
+                return `Berikutnya: ${nextItem.course} • ${startStr}${eta}`;
+            }
+            return 'Semua kelas hari ini selesai';
+        },
+
+        exportScheduleIcs() {
+            const dayMap = { 'Senin': 1, 'Selasa': 2, 'Rabu': 3, 'Kamis': 4, 'Jumat': 5 };
+            const weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const escapeIcs = (str) => String(str || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+            const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
+
+            const events = [];
+            weekdays.forEach(dayName => {
+                const items = this.getSchedulesByDay(dayName).filter(i => !i.isMovedAway && !i.isAsyncTask);
+                items.forEach(item => {
+                    const targetDow = dayMap[dayName];
+                    const eventDate = new Date(now);
+                    const diff = (targetDow + 7 - now.getDay()) % 7;
+                    eventDate.setDate(now.getDate() + diff);
+
+                    const timeStr = item.displayTime || item.time;
+                    const range = this.parseTimeRangeToMinutes(timeStr, (item.sks || 3) * 50) || { start: 420, end: 570 };
+                    const ymd = `${eventDate.getFullYear()}${pad(eventDate.getMonth() + 1)}${pad(eventDate.getDate())}`;
+                    const dtStart = `${ymd}T${pad(Math.floor(range.start / 60))}${pad(range.start % 60)}00`;
+                    const dtEnd = `${ymd}T${pad(Math.floor(range.end / 60) % 24)}${pad(range.end % 60)}00`;
+                    const location = item.effectiveOnline
+                        ? (item.gmeetLink || 'Google Meet (Online)')
+                        : `Ruang ${item.room} UNESA`;
+
+                    const lines = [
+                        'BEGIN:VEVENT',
+                        `UID:pantaudos-2025c-${item.id}-${dayName.toLowerCase()}@pantaudos.app`,
+                        `DTSTAMP:${stamp}`,
+                        `DTSTART;TZID=Asia/Jakarta:${dtStart}`,
+                        `DTEND;TZID=Asia/Jakarta:${dtEnd}`,
+                        ...(this.scheduleView === 'master' ? ['RRULE:FREQ=WEEKLY'] : []),
+                        `SUMMARY:${escapeIcs('[2025C] ' + item.course)}`,
+                        `LOCATION:${escapeIcs(location)}`,
+                        `DESCRIPTION:${escapeIcs('Dosen: ' + item.dosen + ' (' + (item.sks || 3) + ' SKS)')}`,
+                        'END:VEVENT'
+                    ];
+                    events.push(lines.join('\r\n'));
+                });
+            });
+
+            if (events.length === 0) {
+                this.showFeedback('Ekspor Kosong', 'Tidak ada jadwal aktif yang dapat diekspor ke file kalender.', 'warning');
+                return;
+            }
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//PantauDos UNESA//S1 SI 2025C//ID',
+                'CALSCALE:GREGORIAN',
+                'X-WR-CALNAME:Jadwal Kuliah S1 SI 2025C',
+                'X-WR-TIMEZONE:Asia/Jakarta',
+                ...events,
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `jadwal-pantaudos-2025c-${this.scheduleView === 'master' ? 'reguler' : 'terkini'}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            this.showFeedback('Kalender Diekspor', `${events.length} mata kuliah berhasil diunduh sebagai file .ics.`, 'success');
+        },
+
+        get filteredWaLogs() {
+            const q = (this.waLogSearch || '').toLowerCase().trim();
+            return this.waLogs.filter(log => {
+                const msg = (log.message || '').toUpperCase();
+                if (this.waLogCategory === 'pengumuman' && !msg.includes('[PENGUMUMAN')) return false;
+                if (this.waLogCategory === 'jadwal' && !msg.includes('JADWAL') && !msg.includes('VOTING') && !msg.includes('GMEET') && !msg.includes('KEHADIRAN')) return false;
+                if (this.waLogCategory === 'kuorum' && !msg.includes('KUORUM')) return false;
+                if (this.waLogCategory === 'tugas' && !msg.includes('TUGAS')) return false;
+                if (!q) return true;
+                return (
+                    (log.message || '').toLowerCase().includes(q) ||
+                    (log.target || '').toLowerCase().includes(q) ||
+                    (log.time || '').toLowerCase().includes(q)
+                );
+            });
+        },
+
+        get scheduleHistoryLogs() {
+            const keywords = ['JADWAL', 'PENGALIHAN TUGAS', 'KEHADIRAN', 'GMEET', 'KUORUM'];
+            return this.waLogs.filter(log => {
+                const msg = (log.message || '').toUpperCase();
+                return keywords.some(k => msg.includes(k));
+            }).slice(0, 30);
+        },
+
+        exportAttendanceCsv() {
+            const esc = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
+            const header = ['Mata Kuliah', 'Dosen', 'SKS', 'Hari', 'Waktu', 'Ruang', 'Status Jadwal', 'Dosen Hadir', 'Jumlah Presensi'];
+            const rows = this.mergedSchedules.map(item => [
+                item.course,
+                item.dosen,
+                item.sks || 3,
+                item.isRescheduled ? item.actualDay : item.day,
+                item.isRescheduled ? item.actualTime : item.time,
+                item.actualOnline ? 'Online' : item.room,
+                item.isAsyncTask ? 'Tugas Mandiri' : (item.isRescheduled ? 'Jadwal Pengganti' : 'Reguler'),
+                item.isHadir ? 'Ya' : 'Belum',
+                `${item.attendanceCount || 0}/34`
+            ]);
+            const csv = '\uFEFF' + [header, ...rows].map(r => r.map(esc).join(',')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rekap-pantaudos-2025c-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            this.showFeedback('Rekap Diekspor', 'Rekap jadwal dan presensi kelas berhasil diunduh (.csv).', 'success');
+        },
+
+        async toggleBrowserNotifications() {
+            if (typeof Notification === 'undefined') {
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                if (isIOS) {
+                    this.showFeedback(
+                        'Khusus iPhone / iPad',
+                        'Ketuk tombol Share di Safari lalu pilih "Add to Home Screen", kemudian buka PantauDos dari layar utama agar notifikasi dapat diaktifkan.',
+                        'info'
+                    );
+                } else {
+                    this.showFeedback('Tidak Didukung', 'Browser Anda belum mendukung fitur notifikasi web.', 'warning');
+                }
+                return;
+            }
+            if (this.browserNotifEnabled) {
+                this.browserNotifEnabled = false;
+                localStorage.setItem(this.getStorageKey('pd_browser_notif'), 'false');
+                this.showFeedback('Notifikasi Dimatikan', 'Pengingat browser dinonaktifkan untuk akun ini.', 'info');
+                return;
+            }
+            let perm = Notification.permission;
+            if (perm === 'default') {
+                perm = await Notification.requestPermission();
+            }
+            this.notifPermission = perm;
+            if (perm !== 'granted') {
+                this.showFeedback('Izin Ditolak', 'Izinkan notifikasi pada pengaturan situs browser agar pengingat kelas bisa muncul.', 'warning');
+                return;
+            }
+            this.browserNotifEnabled = true;
+            localStorage.setItem(this.getStorageKey('pd_browser_notif'), 'true');
+            this.notifyBrowser('Notifikasi PantauDos Aktif', 'Anda akan menerima pengingat 15 menit sebelum kelas dimulai.');
+            this.checkUpcomingClassNotification();
+        },
+
+        notifyBrowser(title, body) {
+            if (!this.browserNotifEnabled || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+            try {
+                new Notification(title, { body, icon: 'logo%20unesa%20coy.png' });
+            } catch (e) {
+                console.warn('Gagal menampilkan notifikasi browser:', e);
+            }
+        },
+
+        checkUpcomingClassNotification() {
+            if (!this.browserNotifEnabled || !this.role) return;
+            const today = this.todayDayName;
+            const weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            if (!weekdays.includes(today)) return;
+
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+            const dateKey = now.toISOString().slice(0, 10);
+
+            this.mergedSchedules.forEach(item => {
+                if (item.isAsyncTask) return;
+                const effDay = item.isRescheduled ? item.actualDay : item.day;
+                if (effDay !== today) return;
+                const timeStr = item.isRescheduled ? item.actualTime : item.time;
+                const range = this.parseTimeRangeToMinutes(timeStr, (item.sks || 3) * 50);
+                if (!range) return;
+                const diff = range.start - nowMins;
+                const key = `${dateKey}-${item.id}`;
+                if (diff > 0 && diff <= 15 && !this.notifiedClassKeys[key]) {
+                    this.notifiedClassKeys[key] = true;
+                    const loc = item.actualOnline ? 'Daring (Online)' : `Ruang ${item.room}`;
+                    this.notifyBrowser(`Kelas ${diff} Menit Lagi: ${item.course}`, `${item.dosen} • ${loc}`);
+                }
+            });
+        },
+
         // ==========================================
         // DETEKTOR TANGGAL MERAH & KALKULATOR SKS
         // ==========================================
@@ -792,7 +1193,8 @@ window.pantaudos = function () {
             const rangeMatch = timeStr.match(/(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})/);
             if (rangeMatch) {
                 const start = parseInt(rangeMatch[1], 10) * 60 + parseInt(rangeMatch[2], 10);
-                const end = parseInt(rangeMatch[3], 10) * 60 + parseInt(rangeMatch[4], 10);
+                let end = parseInt(rangeMatch[3], 10) * 60 + parseInt(rangeMatch[4], 10);
+                if (end <= start) end += 1440;
                 return { start, end };
             }
             const singleMatch = timeStr.match(/(\d{2}):(\d{2})/);
@@ -801,6 +1203,14 @@ window.pantaudos = function () {
                 return { start, end: start + defaultDurationMins };
             }
             return null;
+        },
+
+        isReasonableCampusStartTime(timeStr) {
+            if (!timeStr) return false;
+            const match = timeStr.match(/^(\d{2}):(\d{2})/);
+            if (!match) return false;
+            const mins = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+            return mins >= 360 && mins <= 1200; // 06:00 - 20:00 WIB
         },
 
         checkConflict(reqDay, reqTime, currentClassId) {
@@ -851,6 +1261,19 @@ window.pantaudos = function () {
             const hasOpt2 = !isTask && Boolean(this.formReq.opt2.day && this.formReq.opt2.time);
 
             if (!isTask) {
+                if (!this.isReasonableCampusStartTime(this.formReq.opt1.time)) {
+                    this.showFeedback('Jam Tidak Wajar (Opsi 1)', 'Jam mulai perkuliahan harus berada di antara 06:00 hingga 20:00 WIB.', 'warning');
+                    return;
+                }
+                if (hasOpt2 && !this.isReasonableCampusStartTime(this.formReq.opt2.time)) {
+                    this.showFeedback('Jam Tidak Wajar (Opsi 2)', 'Jam mulai perkuliahan harus berada di antara 06:00 hingga 20:00 WIB.', 'warning');
+                    return;
+                }
+                if (hasOpt2 && this.formReq.opt1.day === this.formReq.opt2.day && this.formReq.opt1.time === this.formReq.opt2.time) {
+                    this.showFeedback('Opsi Jadwal Duplikat', 'Opsi 1 dan Opsi 2 tidak boleh memiliki hari dan jam yang sama persis.', 'warning');
+                    return;
+                }
+
                 const warn1 = this.getHolidayWarning(this.formReq.opt1.date);
                 if (warn1) {
                     const proceed1 = confirm(`PERINGATAN KALENDER AKADEMIK (OPSI 1):\n${warn1}\n\nApakah Anda yakin tetap ingin mengajukan jadwal ini?`);
@@ -891,6 +1314,7 @@ window.pantaudos = function () {
             const formattedTime1 = !isTask ? this.formatTimeWithSks(this.formReq.opt1.time, sks) : '';
             const formattedTime2 = (!isTask && hasOpt2) ? this.formatTimeWithSks(this.formReq.opt2.time, sks) : '';
 
+            const fullTaskNote = isTask ? this.formatTaskNotePayload() : null;
             const newReqId = Date.now();
             const payload = {
                 id: newReqId,
@@ -901,8 +1325,8 @@ window.pantaudos = function () {
                 auto_fallback: false,
                 selected_option: null,
                 reject_reason: null,
-                votes: { opt1: 0, opt2: 0, reject: 0 },
-                task_note: isTask ? this.formReq.taskNote.trim() : null,
+                votes: { opt1: 0, opt2: 0, reject: 0, voters: {}, wa_voters: {} },
+                task_note: fullTaskNote,
                 opt1: !isTask ? {
                     day: this.formReq.opt1.day,
                     time: formattedTime1,
@@ -919,9 +1343,10 @@ window.pantaudos = function () {
                 gmeet_link: !isTask ? (this.formReq.askPjForGmeet ? '' : this.formReq.gmeetLink.trim()) : null
             };
 
-            const existing = this.requests.find(r => (r.schedule_id || r.scheduleId) == this.selectedClass.id);
-            if (existing) {
-                await supabaseClient.from('requests').delete().eq('id', existing.id);
+            const { error: delErr } = await supabaseClient.from('requests').delete().eq('schedule_id', this.selectedClass.id);
+            if (delErr) {
+                this.showFeedback('Pengajuan Gagal', 'Gagal membersihkan pengajuan lama: ' + delErr.message, 'error');
+                return;
             }
 
             const { error: insertErr } = await supabaseClient.from('requests').insert([payload]);
@@ -930,12 +1355,15 @@ window.pantaudos = function () {
                 return;
             }
 
-            await supabaseClient.from('master_schedules').update({ is_hadir: false, attendance_count: 0 }).eq('id', this.selectedClass.id);
+            const { error: schedErr } = await supabaseClient.from('master_schedules').update({ is_hadir: false, attendance_count: 0 }).eq('id', this.selectedClass.id);
+            if (schedErr) {
+                console.warn('Gagal reset status hadir saat pengajuan jadwal:', schedErr.message);
+            }
 
             if (isTask) {
                 this.triggerWaNotification(
                     'Grup WA Kelas S1 SI 2025 C',
-                    `[PENGALIHAN TUGAS]\nMata Kuliah: ${this.selectedClass.course}\nInstruksi: ${this.formReq.taskNote.trim()}`
+                    `[PENGALIHAN TUGAS]\nMata Kuliah: ${this.selectedClass.course}\nInstruksi: ${fullTaskNote}`
                 );
             } else {
                 const titlePoll = `[POLLING JADWAL PENGGANTI] - ${this.selectedClass.course}`;
@@ -946,14 +1374,16 @@ window.pantaudos = function () {
                 optionsPoll.push('Kendala / Bentrok');
 
                 try {
+                    const headers = await this.getBotAuthHeaders();
                     const response = await fetch(`${WA_BOT_BASE_URL}/send-poll`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers,
                         body: JSON.stringify({
                             target_id: TARGET_WA_GROUP_ID,
                             title: titlePoll,
                             options: optionsPoll,
-                            id_matkul: this.selectedClass.id
+                            id_matkul: this.selectedClass.id,
+                            request_id: newReqId
                         })
                     });
                     const result = await response.json();
@@ -986,10 +1416,14 @@ window.pantaudos = function () {
                 return;
             }
 
-            await Promise.all([
+            const [delRes, updRes] = await Promise.all([
                 supabaseClient.from('requests').delete().eq('schedule_id', scheduleId),
                 supabaseClient.from('master_schedules').update({ is_hadir: false, attendance_count: 0 }).eq('id', scheduleId)
             ]);
+            if (delRes.error || updRes.error) {
+                this.showFeedback('Gagal Mengembalikan Jadwal', (delRes.error || updRes.error).message, 'error');
+                return;
+            }
 
             this.triggerWaNotification(
                 'Grup WA Kelas S1 SI 2025 C',
@@ -1083,6 +1517,7 @@ window.pantaudos = function () {
 
         async markStudentPresent(item) {
             if (!item || !item.isHadir) return;
+            if (this.inFlightAttend[item.id]) return;
             if (this.hasStudentAttended(item)) {
                 this.showFeedback('Presensi Tercatat', 'Anda sudah tercatat hadir pada sesi perkuliahan ini.', 'info');
                 return;
@@ -1092,17 +1527,85 @@ window.pantaudos = function () {
                 return;
             }
 
-            const newCount = Math.min(34, (item.attendanceCount || 0) + 1);
-            this.attendedClasses[item.id] = true;
-            localStorage.setItem(this.getStorageKey('pd_attended_classes'), JSON.stringify(this.attendedClasses));
+            this.inFlightAttend[item.id] = true;
+            try {
+                const { data: freshRow, error: fetchErr } = await supabaseClient
+                    .from('master_schedules')
+                    .select('is_hadir, attendance_count')
+                    .eq('id', item.id)
+                    .single();
+                if (fetchErr || !freshRow) {
+                    this.showFeedback('Presensi Gagal', 'Gagal memeriksa status presensi terbaru: ' + (fetchErr?.message || 'Data tidak ditemukan'), 'error');
+                    return;
+                }
+                if (!freshRow.is_hadir) {
+                    this.showFeedback('Presensi Ditutup', 'Dosen belum mengonfirmasi kehadiran untuk kelas ini.', 'warning');
+                    await this.loadAllData();
+                    return;
+                }
+                const currentCount = freshRow.attendance_count || 0;
+                if (currentCount >= 34) {
+                    this.showFeedback('Kapasitas Penuh', 'Kapasitas presensi kelas (34/34) sudah penuh.', 'warning');
+                    await this.loadAllData();
+                    return;
+                }
 
-            await supabaseClient
-                .from('master_schedules')
-                .update({ attendance_count: newCount })
-                .eq('id', item.id);
+                const newCount = Math.min(34, currentCount + 1);
+                const { data: upd, error: updErr } = await supabaseClient
+                    .from('master_schedules')
+                    .update({ attendance_count: newCount })
+                    .eq('id', item.id)
+                    .select();
+                if (updErr || !Array.isArray(upd) || upd.length === 0) {
+                    this.showFeedback('Presensi Gagal', 'Gagal menyimpan presensi ke database: ' + (updErr?.message || 'Akses ditolak.'), 'error');
+                    return;
+                }
 
-            this.triggerWaNotification('Sistem Internal', `Presensi berhasil! Kehadiran kelas ${item.course} tercatat (${newCount}/34).`);
-            await this.loadAllData();
+                this.attendedClasses[item.id] = true;
+                localStorage.setItem(this.getStorageKey('pd_attended_classes'), JSON.stringify(this.attendedClasses));
+                this.triggerWaNotification('Sistem Internal', `Presensi berhasil! Kehadiran kelas ${item.course} tercatat (${newCount}/34).`);
+                await this.loadAllData();
+            } finally {
+                delete this.inFlightAttend[item.id];
+            }
+        },
+
+        async cancelStudentPresent(item) {
+            if (!item || !item.isHadir) return;
+            if (this.inFlightAttend[item.id]) return;
+            if (!this.hasStudentAttended(item)) return;
+
+            this.inFlightAttend[item.id] = true;
+            try {
+                const { data: freshRow, error: fetchErr } = await supabaseClient
+                    .from('master_schedules')
+                    .select('is_hadir, attendance_count')
+                    .eq('id', item.id)
+                    .single();
+                if (fetchErr || !freshRow) {
+                    this.showFeedback('Pembatalan Gagal', 'Gagal memeriksa status presensi terbaru: ' + (fetchErr?.message || 'Data tidak ditemukan'), 'error');
+                    return;
+                }
+
+                const currentCount = freshRow.attendance_count || 0;
+                const newCount = Math.max(0, currentCount - 1);
+                const { data: upd, error: updErr } = await supabaseClient
+                    .from('master_schedules')
+                    .update({ attendance_count: newCount })
+                    .eq('id', item.id)
+                    .select();
+                if (updErr || !Array.isArray(upd) || upd.length === 0) {
+                    this.showFeedback('Pembatalan Gagal', 'Gagal memperbarui presensi di database: ' + (updErr?.message || 'Akses ditolak.'), 'error');
+                    return;
+                }
+
+                delete this.attendedClasses[item.id];
+                localStorage.setItem(this.getStorageKey('pd_attended_classes'), JSON.stringify(this.attendedClasses));
+                this.showFeedback('Presensi Dibatalkan', `Presensi kelas ${item.course} dibatalkan (${newCount}/34).`, 'info');
+                await this.loadAllData();
+            } finally {
+                delete this.inFlightAttend[item.id];
+            }
         },
 
         getPendingRequests() {
@@ -1161,7 +1664,11 @@ window.pantaudos = function () {
         async approveOption(reqId, optNumber) {
             const req = this.requests.find(r => r.id == reqId);
             if (!req) return;
-            await supabaseClient.from('requests').update({ status: 'approved', selected_option: optNumber }).eq('id', reqId);
+            const { error } = await supabaseClient.from('requests').update({ status: 'approved', selected_option: optNumber }).eq('id', reqId);
+            if (error) {
+                this.showFeedback('Persetujuan Gagal', 'Gagal menyimpan keputusan jadwal: ' + error.message, 'error');
+                return;
+            }
             const chosen = optNumber === 1 ? req.opt1 : req.opt2;
             const course = this.getCourse(req.schedule_id || req.scheduleId);
             this.triggerWaNotification(
@@ -1177,13 +1684,18 @@ window.pantaudos = function () {
                 this.showFeedback('Tautan Kosong', 'Input link Google Meet tidak boleh kosong.', 'warning');
                 return;
             }
-            await supabaseClient.from('requests').update({ gmeet_link: link.trim() }).eq('id', reqId);
+            const { error } = await supabaseClient.from('requests').update({ gmeet_link: link.trim() }).eq('id', reqId);
+            if (error) {
+                this.showFeedback('Simpan Link Gagal', 'Gagal menyimpan tautan Google Meet: ' + error.message, 'error');
+                return;
+            }
             const req = this.requests.find(r => r.id == reqId);
             const course = this.getCourse(req.schedule_id || req.scheduleId);
             this.triggerWaNotification(
                 'Grup WA Kelas S1 SI 2025 C',
                 `[LINK GOOGLE MEET TERSEDIA]\nLink GMeet untuk kelas ${course.course} telah diperbarui oleh PJ kelas:\n${link.trim()}`
             );
+            delete this.pjInputGmeet[reqId];
             await this.loadAllData();
         },
 
@@ -1200,12 +1712,16 @@ window.pantaudos = function () {
             }
             const req = this.requests.find(r => r.id == this.selectedReqId);
             if (!req) return;
-            await supabaseClient.from('requests').update({
+            const { error } = await supabaseClient.from('requests').update({
                 status: 'async_task',
                 auto_fallback: true,
                 reject_reason: this.rejectReason.trim(),
                 task_note: 'Jadwal pengganti tidak dapat diakomodasi. Silakan selesaikan tugas mandiri pekan ini.'
             }).eq('id', req.id);
+            if (error) {
+                this.showFeedback('Penolakan Gagal', 'Gagal memproses penolakan jadwal: ' + error.message, 'error');
+                return;
+            }
 
             const course = this.getCourse(req.schedule_id || req.scheduleId);
             this.triggerWaNotification(
@@ -1237,6 +1753,7 @@ window.pantaudos = function () {
         },
 
         async addVote(reqId, key) {
+            if (this.inFlightVotes[reqId]) return;
             if (this.hasUserVoted[reqId]) {
                 this.showFeedback('Voting Tercatat', 'Anda sudah mengirimkan pilihan untuk agenda voting jadwal ini.', 'info');
                 return;
@@ -1244,32 +1761,75 @@ window.pantaudos = function () {
             const req = this.requests.find(r => r.id == reqId);
             if (!req) return;
 
-            const newVotes = { ...(req.votes || { opt1: 0, opt2: 0, reject: 0 }) };
-            const prevCount = newVotes[key] || 0;
-            newVotes[key] = prevCount + 1;
-            req.votes = newVotes;
+            this.inFlightVotes[reqId] = true;
+            try {
+                const { data: freshReq, error: fetchErr } = await supabaseClient
+                    .from('requests')
+                    .select('votes, status')
+                    .eq('id', reqId)
+                    .single();
+                if (fetchErr || !freshReq) {
+                    this.showFeedback('Voting Gagal', 'Gagal memeriksa status voting terbaru: ' + (fetchErr?.message || 'Data tidak ditemukan'), 'error');
+                    return;
+                }
+                if (freshReq.status !== 'pending') {
+                    this.showFeedback('Voting Ditutup', 'Agenda voting ini sudah ditutup atau ditetapkan oleh PJ.', 'info');
+                    await this.loadAllData();
+                    return;
+                }
 
-            this.hasUserVoted[reqId] = true;
-            localStorage.setItem(this.getStorageKey('pd_has_voted'), JSON.stringify(this.hasUserVoted));
+                const emailKey = (this.currentUserEmail || 'guest').toLowerCase().trim();
+                const existingVotes = freshReq.votes || { opt1: 0, opt2: 0, reject: 0 };
+                const votersMap = { ...(existingVotes.voters || {}) };
+                if (votersMap[emailKey]) {
+                    this.hasUserVoted[reqId] = true;
+                    localStorage.setItem(this.getStorageKey('pd_has_voted'), JSON.stringify(this.hasUserVoted));
+                    this.showFeedback('Voting Tercatat', 'Akun Anda sudah tercatat memilih pada agenda voting ini.', 'info');
+                    await this.loadAllData();
+                    return;
+                }
 
-            await supabaseClient.from('requests').update({ votes: newVotes }).eq('id', reqId);
+                const prevCount = existingVotes[key] || 0;
+                votersMap[emailKey] = key;
+                const newVotes = {
+                    ...existingVotes,
+                    [key]: prevCount + 1,
+                    voters: votersMap
+                };
 
-            // Notifikasi Kuorum Otomatis saat tepat menyentuh angka 18 (50% + 1)
-            if (prevCount < QUORUM_THRESHOLD && newVotes[key] === QUORUM_THRESHOLD) {
-                const course = this.getCourse(req.schedule_id || req.scheduleId);
-                const optLabel = key === 'opt1'
-                    ? `Opsi 1 (${req.opt1?.day}, ${req.opt1?.time})`
-                    : (key === 'opt2' ? `Opsi 2 (${req.opt2?.day}, ${req.opt2?.time})` : 'Kendala / Bentrok');
+                const { data: upd, error: updErr } = await supabaseClient
+                    .from('requests')
+                    .update({ votes: newVotes })
+                    .eq('id', reqId)
+                    .select();
+                if (updErr || !Array.isArray(upd) || upd.length === 0) {
+                    this.showFeedback('Voting Gagal', 'Gagal menyimpan suara ke database: ' + (updErr?.message || 'Akses ditolak.'), 'error');
+                    return;
+                }
 
-                this.triggerWaNotification(
-                    'Grup WA Kelas S1 SI 2025 C',
-                    `[KUORUM VOTING TERCAPAI 50%+1]\nMata Kuliah: ${course.course}\nPilihan "${optLabel}" telah mencapai ${QUORUM_THRESHOLD}/34 suara mahasiswa. PJ Kelas sudah dapat menetapkan keputusan jadwal di Dashboard PJ.`
-                );
-            } else {
-                this.triggerWaNotification('Sistem Internal', 'Suara baru berhasil masuk dalam sistem negosiasi jadwal.');
+                req.votes = newVotes;
+                this.hasUserVoted[reqId] = true;
+                localStorage.setItem(this.getStorageKey('pd_has_voted'), JSON.stringify(this.hasUserVoted));
+
+                // Notifikasi Kuorum Otomatis saat tepat menyentuh angka 18 (50% + 1)
+                if (prevCount < QUORUM_THRESHOLD && newVotes[key] === QUORUM_THRESHOLD) {
+                    const course = this.getCourse(req.schedule_id || req.scheduleId);
+                    const optLabel = key === 'opt1'
+                        ? `Opsi 1 (${req.opt1?.day}, ${req.opt1?.time})`
+                        : (key === 'opt2' ? `Opsi 2 (${req.opt2?.day}, ${req.opt2?.time})` : 'Kendala / Bentrok');
+
+                    this.triggerWaNotification(
+                        'Grup WA Kelas S1 SI 2025 C',
+                        `[KUORUM VOTING TERCAPAI 50%+1]\nMata Kuliah: ${course.course}\nPilihan "${optLabel}" telah mencapai ${QUORUM_THRESHOLD}/34 suara mahasiswa. PJ Kelas sudah dapat menetapkan keputusan jadwal di Dashboard PJ.`
+                    );
+                } else {
+                    this.triggerWaNotification('Sistem Internal', 'Suara baru berhasil masuk dalam sistem negosiasi jadwal.');
+                }
+
+                await this.loadAllData();
+            } finally {
+                delete this.inFlightVotes[reqId];
             }
-
-            await this.loadAllData();
         },
 
         getTotalVotes(req) {
@@ -1286,7 +1846,7 @@ window.pantaudos = function () {
             const c = this.getCourse(req.schedule_id || req.scheduleId);
             const url = `${window.location.origin}/?poll=2025c-${req.id}`;
             const txt = `[VOTING JADWAL KULIAH]\nMata Kuliah: ${c.course}\nMohon tentukan jadwal pengganti Anda pada: ${url}`;
-            this.triggerWaNotification('Grup WA Kelas S1 SI 2025 C', txt);
+            this.copyText(txt, 'Teks polling WA berhasil disalin ke Clipboard.');
         },
 
         get mergedSchedules() {
@@ -1373,15 +1933,67 @@ window.pantaudos = function () {
             return results;
         },
 
+        formatTaskNotePayload() {
+            const lines = [this.formReq.taskNote.trim()];
+            if (this.formReq.taskDeadline) {
+                lines.push(`Deadline: ${this.formReq.taskDeadline}`);
+            }
+            if (this.formReq.taskLink && this.formReq.taskLink.trim()) {
+                lines.push(`Link: ${this.formReq.taskLink.trim()}`);
+            }
+            return lines.join('\n');
+        },
+
+        parseTaskNoteMetadata(rawNote) {
+            const text = String(rawNote || '').trim();
+            if (!text) return { cleanTaskNote: '', taskDeadlineLabel: 'Minggu Ini', isTaskOverdue: false, taskLink: '' };
+            const kept = [];
+            let taskDeadlineRaw = '';
+            let taskLink = '';
+            text.split('\n').forEach(line => {
+                const trimmed = line.trim();
+                if (trimmed.startsWith('Deadline:')) {
+                    taskDeadlineRaw = trimmed.slice('Deadline:'.length).trim();
+                } else if (trimmed.startsWith('Link:')) {
+                    const candidate = trimmed.slice('Link:'.length).trim();
+                    if (/^https?:\/\//i.test(candidate)) taskLink = candidate;
+                } else {
+                    kept.push(line);
+                }
+            });
+            let taskDeadlineLabel = 'Minggu Ini';
+            let isTaskOverdue = false;
+            if (taskDeadlineRaw) {
+                const dt = new Date(taskDeadlineRaw);
+                if (!isNaN(dt.getTime())) {
+                    taskDeadlineLabel = dt.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+                    isTaskOverdue = Date.now() > dt.getTime();
+                } else {
+                    taskDeadlineLabel = taskDeadlineRaw;
+                }
+            }
+            return {
+                cleanTaskNote: kept.join('\n').trim(),
+                taskDeadlineLabel,
+                isTaskOverdue,
+                taskLink
+            };
+        },
+
         getAsyncCourses() {
             return this.requests
                 .filter(r => r.status === 'async_task')
                 .map(r => {
                     const c = this.getCourse(r.schedule_id || r.scheduleId);
+                    const rawNote = r.task_note || r.taskNote;
+                    const meta = this.parseTaskNoteMetadata(rawNote);
                     return {
                         ...c,
                         taskKey: `req-${r.id}`,
-                        taskNote: r.task_note || r.taskNote,
+                        taskNote: meta.cleanTaskNote || rawNote,
+                        taskDeadlineLabel: meta.taskDeadlineLabel,
+                        isTaskOverdue: meta.isTaskOverdue,
+                        taskLink: meta.taskLink,
                         isAsyncTask: true,
                         rejectReason: r.reject_reason || r.rejectReason,
                         autoFallback: r.auto_fallback || r.autoFallback
@@ -1427,17 +2039,25 @@ window.pantaudos = function () {
                 ? `[${this.currentUserEmail}] ${this.newAgenda.title.trim()}`
                 : this.newAgenda.title.trim();
 
-            await supabaseClient.from('agendas').insert([{
+            const { error } = await supabaseClient.from('agendas').insert([{
                 id: Date.now(),
                 title: taggedTitle,
                 time: this.newAgenda.time.trim()
             }]);
+            if (error) {
+                this.showFeedback('Agenda Gagal Disimpan', error.message, 'error');
+                return;
+            }
             this.newAgenda = { title: '', time: '' };
             await this.loadAllData();
         },
 
         async removeAgenda(id) {
-            await supabaseClient.from('agendas').delete().eq('id', id);
+            const { error } = await supabaseClient.from('agendas').delete().eq('id', id);
+            if (error) {
+                this.showFeedback('Gagal Menghapus Agenda', error.message, 'error');
+                return;
+            }
             await this.loadAllData();
         },
 
@@ -1446,22 +2066,28 @@ window.pantaudos = function () {
                 this.showFeedback('Akses Dibatasi', 'Hanya Dosen dan PJ Kelas yang memiliki otoritas mereset data sistem.', 'error');
                 return;
             }
-            if (!confirm('PERINGATAN: Tindakan ini akan mereset seluruh pengajuan jadwal, status kehadiran, dan pengumuman kelas. Lanjutkan?')) {
+            const confirmation = prompt(
+                'PERINGATAN KRITIS:\nTindakan ini akan menghapus seluruh pengajuan jadwal, status kehadiran semua mata kuliah, log WA, dan pengumuman kelas S1 SI 2025 C.\n\nKetik RESET (huruf besar semua) untuk melanjutkan:'
+            );
+            if (confirmation !== 'RESET') {
+                if (confirmation !== null) {
+                    this.showFeedback('Reset Dibatalkan', 'Konfirmasi tidak cocok. Data kelas tetap aman.', 'info');
+                }
                 return;
             }
 
-            await Promise.all([
+            const results = await Promise.all([
                 supabaseClient.from('requests').delete().neq('id', 0),
-                supabaseClient.from('agendas').delete().neq('id', 0),
                 supabaseClient.from('wa_logs').delete().neq('id', 0),
                 supabaseClient.from('announcements').delete().neq('id', 0),
                 supabaseClient.from('master_schedules').update({ is_hadir: false, attendance_count: 0 }).neq('id', 0)
             ]);
-
-            await supabaseClient.from('agendas').insert([
-                { id: 1, title: 'Rapat Evaluasi Kurikulum', time: '13:00' },
-                { id: 2, title: 'Sidang Skripsi - Sdr. Ahmad', time: '15:30' }
-            ]);
+            const firstErr = results.find(r => r.error)?.error;
+            if (firstErr) {
+                this.showFeedback('Reset Gagal Sebagian', 'Terjadi error saat mereset database: ' + firstErr.message, 'error');
+                await this.loadAllData();
+                return;
+            }
 
             this.completedTasks = [];
             this.hasUserVoted = {};
@@ -1472,7 +2098,7 @@ window.pantaudos = function () {
                 }
             });
 
-            this.showFeedback('Sistem Internal', 'Simulasi sistem dan database berhasil diset ulang.', 'success');
+            this.showFeedback('Sistem Internal', 'Jadwal pengganti, kehadiran, dan pengumuman kelas berhasil diset ulang (agenda pribadi dosen tetap aman).', 'success');
             await this.loadAllData();
         }
     };

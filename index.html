@@ -3,16 +3,31 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>PantauDos - Sistem Jadwal &amp; Negosiasi Kelas 2025C</title>
+    <meta name="description" content="Sistem manajemen jadwal perkuliahan, voting kelas pengganti, dan notifikasi WhatsApp S1 Sistem Informasi 2025 C UNESA.">
+    <meta id="theme-color-meta" name="theme-color" content="#E8EEF5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="PantauDos">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="PantauDos UNESA - Jadwal Kelas S1 SI 2025 C">
+    <meta property="og:description" content="Pantau jadwal perkuliahan terkini, voting kelas pengganti, tugas mandiri, dan pengumuman kelas S1 Sistem Informasi 2025 C UNESA.">
+    <meta property="og:image" content="logo%20unesa%20coy.png">
+    <link rel="icon" type="image/png" href="logo unesa coy.png">
+    <link rel="apple-touch-icon" href="logo unesa coy.png">
+    <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=9">
-    <script>(function(){try{if(localStorage.getItem('pantaudos_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
+    <link rel="stylesheet" href="style.css?v=13">
+    <script>(function(){function s(t){var m=document.getElementById('theme-color-meta');if(m)m.setAttribute('content',t==='dark'?'#0B1120':'#E8EEF5');}try{if(localStorage.getItem('pantaudos_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');s('dark');}}catch(e){}window.addEventListener('pantaudos-theme',function(e){s(e.detail);});})();</script>
+    <script>window.tailwind=window.tailwind||{};window.tailwind.config={theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','sans-serif']},colors:{brand:{navy:'#111622',royal:'#2563EB',royalHover:'#1D4ED8',amber:'#B45309',green:'#047857',neon:'#6EE7B7',red:'#DC2626'}}}}};</script>
     <script defer src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="app.js?v=4"></script>
+    <script defer src="app.js?v=7"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -21,7 +36,7 @@
     <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
     <!-- TOAST NOTIFICATIONS -->
-    <div role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-20 lg:bottom-4 right-4 z-[80] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none">
+    <div role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-20 lg:bottom-4 right-4 z-[80] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none safe-toast-pos">
         <template x-for="toast in waToasts" :key="toast.id">
             <div class="pointer-events-auto surface-dark bg-[#0F172A] text-white p-4 rounded-xl shadow-lg border border-slate-700 hover:border-slate-500 transition-colors duration-150 flex items-start gap-3 anim-toast-in">
                 <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border"
@@ -253,10 +268,37 @@
                             </button>
                         </li>
                     </ul>
+                    <div class="sm:hidden mt-5 pt-4 border-t border-white/10 space-y-2">
+                        <p class="text-xs font-bold text-slate-400 uppercase px-2">Aksi Cepat</p>
+                        <button type="button" @click="toggleBrowserNotifications()" :aria-pressed="browserNotifEnabled" :class="browserNotifEnabled ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700' : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/10'" class="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-semibold btn-press cursor-pointer">
+                            <span class="inline-flex items-center gap-2">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                <span>Notifikasi Browser</span>
+                            </span>
+                            <span class="text-[11px] font-bold" x-text="browserNotifEnabled ? 'Aktif' : 'Mati'"></span>
+                        </button>
+                        <button type="button" @click="retryLoadData(); isSidebarOpen = false" :disabled="isLoadingData" class="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 disabled:opacity-60 text-slate-200 text-xs font-semibold btn-press cursor-pointer">
+                            <span class="inline-flex items-center gap-2">
+                                <svg class="w-4 h-4 shrink-0" :class="isLoadingData ? 'animate-spin text-blue-300' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <span>Sinkronkan Data</span>
+                            </span>
+                            <span class="text-[11px] text-slate-300" x-text="lastSyncedAt || 'Baru'"></span>
+                        </button>
+                        <button type="button" @click="exportAttendanceCsv(); isSidebarOpen = false" class="w-full min-h-[44px] flex items-center gap-2 px-3 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold btn-press cursor-pointer">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span>Ekspor Rekap .csv</span>
+                        </button>
+                        <template x-if="role === 'dosen' || role === 'pj'">
+                            <button type="button" @click="isSidebarOpen = false; resetAllDemoData()" class="w-full min-h-[44px] flex items-center gap-2 px-3 py-2 rounded-lg border border-amber-700/70 bg-amber-950/40 hover:bg-amber-900/50 text-amber-200 text-xs font-semibold btn-press cursor-pointer">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <span>Reset Data Kelas</span>
+                            </button>
+                        </template>
+                    </div>
                 </nav>
             </div>
 
-            <div class="p-4 border-t border-white/10 space-y-3">
+            <div class="p-4 border-t border-white/10 space-y-3 safe-drawer-pb">
                 <button type="button" @click="triggerLogout()" class="w-full min-h-[44px] flex items-center justify-center gap-2 bg-red-950/60 hover:bg-red-900/70 text-red-300 font-semibold py-2 rounded-lg border border-red-800 btn-press cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                     <span class="text-xs">Keluar Akun</span>
@@ -276,7 +318,7 @@
         <!-- MAIN CONTENT -->
         <div class="flex-1 flex flex-col h-full min-w-0 relative overflow-hidden bg-[#E8EEF5]">
 
-            <header class="min-h-[64px] bg-white border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-8 py-2 shrink-0 z-20 relative">
+            <header class="min-h-[64px] bg-white border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-8 py-2 shrink-0 z-20 relative safe-top">
                 <button type="button" @click="isSidebarOpen = true" :aria-expanded="isSidebarOpen" aria-controls="sidebar-nav" aria-label="Buka menu navigasi" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-800 hover:bg-slate-100 shrink-0 btn-press cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
@@ -292,7 +334,7 @@
                         <span aria-hidden="true">&#10005;</span>
                     </button>
 
-                    <div x-show="searchQuery.trim().length >= 2" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.99]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-[0.99]" class="absolute top-full left-0 w-full bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 border border-slate-200 z-50 overflow-hidden max-h-96 overflow-y-auto custom-scrollbar mt-2">
+                    <div x-show="searchQuery.trim().length >= 2" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.99]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-[0.99]" class="fixed sm:absolute top-[68px] sm:top-full left-3 right-3 sm:left-0 sm:right-auto sm:w-full bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 border border-slate-200 z-50 overflow-hidden max-h-[65dvh] sm:max-h-96 overflow-y-auto custom-scrollbar mobile-scroll-contain mt-1 sm:mt-2">
                         <div class="sticky top-0 z-10 px-4 py-2.5 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200 flex justify-between items-center text-xs font-bold text-slate-700">
                             <span>Hasil Pencarian</span>
                             <span class="text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md" x-text="liveSearchResults.length + ' Ditemukan'"></span>
@@ -322,14 +364,22 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" @click="toggleBrowserNotifications()" :aria-pressed="browserNotifEnabled" :aria-label="browserNotifEnabled ? 'Matikan notifikasi pengingat browser' : 'Aktifkan notifikasi pengingat browser'" :title="browserNotifEnabled ? 'Notifikasi Browser Aktif' : 'Aktifkan Notifikasi Browser'" :class="browserNotifEnabled ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800'" class="hidden sm:inline-flex min-w-[44px] min-h-[44px] px-2.5 py-2 rounded-lg border items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span class="hidden xl:inline" x-text="browserNotifEnabled ? 'Notif On' : 'Notif'"></span>
+                    </button>
+                    <button type="button" @click="retryLoadData()" :disabled="isLoadingData" :aria-label="lastSyncedAt ? 'Sinkronkan ulang data (terakhir ' + lastSyncedAt + ')' : 'Sinkronkan ulang data'" :title="lastSyncedAt ? 'Terakhir sinkron ' + lastSyncedAt : 'Sinkronkan data'" class="hidden sm:inline-flex min-w-[44px] min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-60 text-slate-800 items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" :class="isLoadingData ? 'animate-spin text-brand-royal' : 'text-slate-700'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span class="hidden xl:inline" x-text="lastSyncedAt ? lastSyncedAt : 'Sinkron'"></span>
+                    </button>
                     <button type="button" x-data="{ dark: document.documentElement.getAttribute('data-theme') === 'dark' }" @pantaudos-theme.window="dark = ($event.detail === 'dark')" @click="dark = !dark; const next = dark ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('pantaudos_theme', next); } catch(e) {}; $dispatch('pantaudos-theme', next)" :aria-pressed="dark" :aria-label="dark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'" :title="dark ? 'Mode Terang' : 'Mode Gelap'" class="theme-toggle-btn min-w-[44px] min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 inline-flex items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer">
                         <svg x-show="dark" x-cloak class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.07 6.07l-.71-.71M6.34 6.34l-.71-.71m12.73 0l-.71.71M6.34 17.66l-.71.71M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
                         <svg x-show="!dark" class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                         <span class="hidden md:inline" x-text="dark ? 'Terang' : 'Gelap'"></span>
                     </button>
                     <template x-if="role === 'dosen' || role === 'pj'">
-                        <button type="button" @click="resetAllDemoData" class="min-h-[44px] text-xs font-bold text-slate-700 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg border border-slate-300 hover:border-red-300 btn-press cursor-pointer">Reset</button>
+                        <button type="button" @click="resetAllDemoData" class="hidden sm:inline-flex items-center justify-center min-h-[44px] text-xs font-bold text-slate-700 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg border border-slate-300 hover:border-red-300 btn-press cursor-pointer">Reset</button>
                     </template>
                     <span class="hidden sm:inline-flex items-center text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-md uppercase" x-text="role === 'pj' ? 'PJ Kelas' : (role === 'dosen' ? 'Dosen' : 'Mahasiswa')"></span>
                     <button type="button" @click="isProfileOpen = true; isSidebarOpen = false" aria-label="Buka profil saya" class="lg:hidden min-w-[44px] min-h-[44px] p-1 rounded-full flex items-center justify-center hover:bg-slate-100 btn-press cursor-pointer shrink-0">
@@ -338,7 +388,7 @@
                 </div>
             </header>
 
-            <main id="main-content" @scroll="window.dispatchEvent(new CustomEvent('pantaudos-scroll', { detail: $el.scrollTop }))" class="flex-1 min-h-0 p-4 sm:p-8 overflow-y-auto pb-28 lg:pb-16 custom-scrollbar">
+            <main id="main-content" @scroll="window.dispatchEvent(new CustomEvent('pantaudos-scroll', { detail: $el.scrollTop }))" class="flex-1 min-h-0 p-4 sm:p-8 overflow-y-auto pb-28 lg:pb-16 custom-scrollbar mobile-scroll-contain safe-main-pb">
 
                 <!-- DATA LOADING STATE: SKELETON SHIMMER (R-27) -->
                 <div x-show="isInitialLoading" role="status" aria-live="polite" class="space-y-4 mb-6">
@@ -449,14 +499,15 @@
                                         <p class="text-xs text-purple-950 leading-relaxed" x-text="item.taskNote || 'Selesaikan penugasan mandiri yang diberikan dosen pekan ini.'"></p>
                                     </div>
                                 </div>
-                                <div class="px-5 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
-                                    <span class="text-xs font-medium text-slate-600">Deadline: Minggu Ini</span>
-                                    <template x-if="role === 'mhs'">
-                                        <button type="button" @click="toggleTaskDone(item.taskKey)" :class="isTaskDone(item.taskKey) ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'bg-white border border-purple-300 text-purple-800 hover:bg-purple-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 btn-press cursor-pointer">
-                                            <svg x-show="isTaskDone(item.taskKey)" class="w-4 h-4 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                            <span x-text="isTaskDone(item.taskKey) ? 'Selesai' : 'Tandai Selesai'"></span>
-                                        </button>
-                                    </template>
+                                <div class="px-5 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md border" :class="item.isTaskOverdue ? 'bg-red-50 text-red-700 border-red-200' : 'bg-white text-slate-700 border-slate-300'" x-text="'Deadline: ' + (item.taskDeadlineLabel || 'Minggu Ini')"></span>
+                                        <a x-show="item.taskLink" :href="item.taskLink" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold inline-flex items-center gap-1 btn-press">Buka Link Tugas</a>
+                                    </div>
+                                    <button type="button" x-show="role === 'mhs'" @click="toggleTaskDone(item.taskKey)" :class="isTaskDone(item.taskKey) ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'bg-white border border-purple-300 text-purple-800 hover:bg-purple-50'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 btn-press cursor-pointer">
+                                        <svg x-show="isTaskDone(item.taskKey)" class="w-4 h-4 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span x-text="isTaskDone(item.taskKey) ? 'Selesai' : 'Tandai Selesai'"></span>
+                                    </button>
                                 </div>
                             </article>
                         </template>
@@ -465,9 +516,31 @@
 
                 <!-- VIEW 2: LOG WA -->
                 <section x-show="activeMenu === 'wa_logs'" x-transition class="space-y-6" aria-labelledby="heading-log-wa">
-                    <div class="border-b border-slate-200 pb-4">
-                        <h1 id="heading-log-wa" class="text-xl font-bold text-slate-900">Log Notifikasi WhatsApp</h1>
-                        <p class="text-slate-600 text-xs mt-1">Riwayat pesan sistem yang dikirim otomatis oleh bot.</p>
+                    <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div>
+                            <h1 id="heading-log-wa" class="text-xl font-bold text-slate-900">Log Notifikasi WhatsApp</h1>
+                            <p class="text-slate-600 text-xs mt-1">Riwayat pesan sistem yang dikirim otomatis oleh bot.</p>
+                        </div>
+                        <span x-show="waLogs.length > 0" class="text-xs font-semibold text-slate-600" x-text="filteredWaLogs.length + ' dari ' + waLogs.length + ' pesan'"></span>
+                    </div>
+                    <div x-show="waLogs.length > 0" class="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3">
+                        <div class="relative">
+                            <label for="wa-log-search" class="sr-only">Cari isi pesan atau waktu log WhatsApp</label>
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </div>
+                            <input id="wa-log-search" type="search" x-model="waLogSearch" placeholder="Cari isi pesan, matkul, atau jam..." class="w-full min-h-[44px] pl-9 pr-10 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-900 placeholder:text-slate-600 focus:bg-white focus:border-brand-royal transition-colors">
+                            <button type="button" x-show="waLogSearch !== ''" @click="waLogSearch = ''" aria-label="Bersihkan pencarian log" class="absolute inset-y-0 right-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-slate-900 text-xs">
+                                <span aria-hidden="true">&#10005;</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar" role="group" aria-label="Filter kategori log WhatsApp">
+                            <button type="button" @click="waLogCategory = 'all'" :aria-pressed="waLogCategory === 'all'" :class="waLogCategory === 'all' ? 'bg-brand-navy text-white border-brand-navy' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'" class="min-h-[40px] px-3 py-1.5 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Semua</button>
+                            <button type="button" @click="waLogCategory = 'pengumuman'" :aria-pressed="waLogCategory === 'pengumuman'" :class="waLogCategory === 'pengumuman' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'" class="min-h-[40px] px-3 py-1.5 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Pengumuman</button>
+                            <button type="button" @click="waLogCategory = 'jadwal'" :aria-pressed="waLogCategory === 'jadwal'" :class="waLogCategory === 'jadwal' ? 'bg-brand-royal text-white border-brand-royal' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'" class="min-h-[40px] px-3 py-1.5 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Jadwal &amp; Polling</button>
+                            <button type="button" @click="waLogCategory = 'kuorum'" :aria-pressed="waLogCategory === 'kuorum'" :class="waLogCategory === 'kuorum' ? 'bg-amber-700 text-white border-amber-700' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'" class="min-h-[40px] px-3 py-1.5 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Kuorum</button>
+                            <button type="button" @click="waLogCategory = 'tugas'" :aria-pressed="waLogCategory === 'tugas'" :class="waLogCategory === 'tugas' ? 'bg-purple-700 text-white border-purple-700' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'" class="min-h-[40px] px-3 py-1.5 rounded-lg border text-xs font-semibold shrink-0 btn-press cursor-pointer">Tugas</button>
+                        </div>
                     </div>
                     <template x-if="waLogs.length === 0">
                         <div class="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 text-center flex flex-col items-center anim-slide-up">
@@ -517,8 +590,12 @@
                             <p class="text-xs text-slate-600 mt-1 max-w-sm mx-auto">Pesan otomatis yang dikirim ke grup WhatsApp kelas akan tercatat di sini.</p>
                         </div>
                     </template>
-                    <div x-show="waLogs.length > 0" class="space-y-3 sm:space-y-0 sm:bg-white sm:rounded-xl sm:border sm:border-slate-200 sm:overflow-hidden sm:divide-y sm:divide-slate-200">
-                        <template x-for="(log, idx) in waLogs" :key="log.id">
+                    <div x-show="waLogs.length > 0 && filteredWaLogs.length === 0" class="bg-white border border-slate-200 rounded-xl p-6 text-center">
+                        <p class="text-xs font-bold text-slate-800">Tidak ada log yang cocok dengan filter atau pencarian.</p>
+                        <button type="button" @click="waLogSearch = ''; waLogCategory = 'all'" class="mt-3 min-h-[40px] px-3.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 btn-press cursor-pointer">Reset Filter</button>
+                    </div>
+                    <div x-show="filteredWaLogs.length > 0" class="space-y-3 sm:space-y-0 sm:bg-white sm:rounded-xl sm:border sm:border-slate-200 sm:overflow-hidden sm:divide-y sm:divide-slate-200">
+                        <template x-for="(log, idx) in filteredWaLogs" :key="log.id">
                             <article class="bg-white sm:bg-transparent rounded-xl sm:rounded-none border border-slate-200 sm:border-0 p-4 sm:p-5 flex flex-col md:flex-row justify-between gap-3 sm:gap-4 anim-card-reveal" :style="'--stagger-index: ' + idx">
                                 <div class="min-w-0 flex-1 space-y-2.5 sm:space-y-0 sm:flex sm:items-start sm:gap-3">
                                     <div class="flex items-center gap-2.5 sm:block">
@@ -561,6 +638,7 @@
                                 <svg class="w-3.5 h-3.5 text-slate-600 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                             </span>
                             <span class="block text-base font-bold text-slate-900 mt-0.5" x-text="todayDayName"></span>
+                            <span class="block text-[11px] font-medium text-slate-600 mt-0.5 truncate" x-text="nextClassTodaySummary"></span>
                         </button>
 
                         <template x-if="role === 'pj'">
@@ -631,14 +709,14 @@
 
                     <!-- PAPAN PENGUMUMAN BERSAMA -->
                     <section aria-labelledby="heading-pengumuman">
-                        <div class="bg-brand-navy rounded-xl border border-slate-800 overflow-hidden">
-                            <div class="px-5 py-2.5 border-b border-white/10 flex flex-wrap justify-between items-center gap-2 bg-white/5">
-                                <h2 id="heading-pengumuman" class="text-sm font-bold text-white flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-300" aria-hidden="true"></span> Papan Pengumuman Kelas
+                        <div class="bg-white rounded-xl border border-slate-200 border-l-4 border-l-emerald-600 shadow-[0_1px_2px_rgba(15,23,42,0.05)] overflow-hidden">
+                            <div class="px-5 py-2.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50">
+                                <h2 id="heading-pengumuman" class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-700" aria-hidden="true"></span> Papan Pengumuman Kelas
                                 </h2>
                                 <div class="flex items-center gap-3">
-                                    <span class="hidden sm:inline text-xs text-slate-300 font-medium">Ketik !info di Grup WA</span>
-                                    <button type="button" @click="isAnnouncementsExpanded = !isAnnouncementsExpanded" :aria-expanded="isAnnouncementsExpanded" aria-controls="announcements-body" class="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-600 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 btn-press cursor-pointer">
+                                    <span class="hidden sm:inline text-xs text-slate-600 font-medium">Ketik !info di Grup WA</span>
+                                    <button type="button" @click="isAnnouncementsExpanded = !isAnnouncementsExpanded" :aria-expanded="isAnnouncementsExpanded" aria-controls="announcements-body" class="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 btn-press cursor-pointer">
                                         <span x-text="isAnnouncementsExpanded ? 'Sembunyikan' : 'Tampilkan (' + announcements.length + ')'"></span>
                                         <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="isAnnouncementsExpanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                     </button>
@@ -647,29 +725,27 @@
                             <div id="announcements-body" x-show="isAnnouncementsExpanded" x-collapse>
                                 <div class="p-4 sm:p-5 max-h-56 overflow-y-auto custom-scrollbar space-y-3">
                                     <template x-if="announcements.length === 0">
-                                        <p class="text-xs text-slate-300 text-center py-2">Belum ada pengumuman terbaru.</p>
+                                        <p class="text-xs text-slate-600 text-center py-2">Belum ada pengumuman terbaru.</p>
                                     </template>
                                     <template x-for="ann in announcements" :key="ann.id">
-                                        <div class="bg-white/5 hover:bg-white/10 transition-colors duration-200 border border-white/10 rounded-lg p-3.5 flex items-start justify-between gap-3 anim-slide-up">
+                                        <div class="bg-slate-50 hover:bg-slate-100 transition-colors duration-200 border border-slate-200 rounded-lg p-3.5 flex items-start justify-between gap-3 anim-slide-up">
                                             <div class="min-w-0 flex-1">
                                                 <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md" :class="(ann.sender || '').includes('PJ') ? 'bg-blue-950 text-blue-200 border border-blue-800' : 'bg-emerald-950 text-emerald-200 border border-emerald-800'" x-text="ann.sender"></span>
-                                                    <span class="text-xs text-slate-300" x-text="ann.timestamp"></span>
+                                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md" :class="(ann.sender || '').includes('PJ') ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'" x-text="ann.sender"></span>
+                                                    <span class="text-xs text-slate-600" x-text="ann.timestamp"></span>
                                                 </div>
-                                                <p class="text-xs sm:text-sm text-slate-100 leading-relaxed break-words" x-text="ann.message"></p>
+                                                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed break-words" x-text="ann.message"></p>
                                             </div>
-                                            <template x-if="role === 'pj' || role === 'dosen'">
-                                                <button type="button" @click="deleteAnnouncement(ann.id)" aria-label="Hapus pengumuman" class="min-w-[44px] min-h-[44px] -mt-1.5 -mr-1.5 flex items-center justify-center rounded-lg text-slate-300 hover:text-red-300 hover:bg-white/10 transition-colors shrink-0">
-                                                    <span aria-hidden="true">&#10005;</span>
-                                                </button>
-                                            </template>
+                                            <button type="button" x-show="role === 'pj' || role === 'dosen'" @click="deleteAnnouncement(ann.id)" aria-label="Hapus pengumuman" class="min-w-[44px] min-h-[44px] -mt-1.5 -mr-1.5 flex items-center justify-center rounded-lg text-slate-600 hover:text-red-700 hover:bg-red-50 transition-colors shrink-0">
+                                                <span aria-hidden="true">&#10005;</span>
+                                            </button>
                                         </div>
                                     </template>
                                 </div>
                                 <template x-if="role === 'pj' || role === 'dosen'">
-                                    <form @submit.prevent="postAnnouncement()" class="p-4 bg-slate-900/60 border-t border-white/10 flex flex-col sm:flex-row gap-2.5">
+                                    <form @submit.prevent="postAnnouncement()" class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row gap-2.5">
                                         <label for="new-announcement-input" class="sr-only">Tulis pengumuman baru untuk kelas</label>
-                                        <input id="new-announcement-input" type="text" x-model="newAnnouncementText" placeholder="Ketik pengumuman baru untuk kelas..." class="flex-1 min-h-[44px] bg-white/10 border border-white/20 text-white placeholder:text-slate-300 rounded-lg px-3.5 py-2 text-xs sm:text-sm focus:border-blue-400 transition-colors">
+                                        <input id="new-announcement-input" type="text" x-model="newAnnouncementText" placeholder="Ketik pengumuman baru untuk kelas..." class="flex-1 min-h-[44px] bg-white border border-slate-300 text-slate-900 placeholder:text-slate-600 rounded-lg px-3.5 py-2 text-xs sm:text-sm focus:border-brand-royal transition-colors">
                                         <button type="submit" class="min-h-[44px] px-4 py-2 bg-brand-royal hover:bg-brand-royalHover text-white text-xs sm:text-sm font-bold rounded-lg shrink-0 btn-press cursor-pointer">Kirim &amp; Blast WA</button>
                                     </form>
                                 </template>
@@ -866,9 +942,7 @@
                                             <div>
                                                 <div class="flex flex-wrap items-center gap-2 mb-2">
                                                     <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-300">Butuh Persetujuan PJ</span>
-                                                    <template x-if="hasReachedQuorum(req)">
-                                                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-300 anim-badge-pop inline-flex items-center gap-1" x-text="'Kuorum Tercapai: ' + getLeadingOptionLabel(req)"></span>
-                                                    </template>
+                                                    <span x-show="hasReachedQuorum(req)" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-300 anim-badge-pop inline-flex items-center gap-1" x-text="'Kuorum Tercapai: ' + getLeadingOptionLabel(req)"></span>
                                                     <span class="text-xs text-slate-600" x-text="req.datePosted"></span>
                                                 </div>
                                                 <h4 class="text-lg font-bold text-slate-900" x-text="getCourse(req.scheduleId).dosen + ': ' + getCourse(req.scheduleId).course"></h4>
@@ -910,20 +984,16 @@
                                                     <p class="text-lg font-bold text-slate-900 mb-4"><span x-text="req.opt1?.day"></span>, <span x-text="req.opt1?.time"></span></p>
                                                     <button type="button" @click="approveOption(req.id, 1)" class="w-full min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-xs btn-press cursor-pointer">Setujui Opsi 1</button>
                                                 </div>
-                                                <template x-if="req.hasOpt2">
-                                                    <div class="bg-white border border-slate-200 rounded-xl p-5">
-                                                        <div class="flex justify-between items-start mb-2">
-                                                            <span class="text-xs font-bold bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded-md">Opsi Jadwal 2</span>
-                                                            <span class="text-xs font-semibold border border-slate-300 px-2 py-0.5 rounded-md text-slate-700" x-text="req.opt2?.isOnline ? 'Online' : 'Tatap Muka'"></span>
-                                                        </div>
-                                                        <p class="text-lg font-bold text-slate-900 mb-4"><span x-text="req.opt2?.day"></span>, <span x-text="req.opt2?.time"></span></p>
-                                                        <button type="button" @click="approveOption(req.id, 2)" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover text-white font-bold py-2.5 rounded-lg text-xs btn-press cursor-pointer">Setujui Opsi 2</button>
+                                                <div x-show="req.hasOpt2" class="bg-white border border-slate-200 rounded-xl p-5">
+                                                    <div class="flex justify-between items-start mb-2">
+                                                        <span class="text-xs font-bold bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded-md">Opsi Jadwal 2</span>
+                                                        <span class="text-xs font-semibold border border-slate-300 px-2 py-0.5 rounded-md text-slate-700" x-text="req.opt2?.isOnline ? 'Online' : 'Tatap Muka'"></span>
                                                     </div>
-                                                </template>
+                                                    <p class="text-lg font-bold text-slate-900 mb-4"><span x-text="req.opt2?.day"></span>, <span x-text="req.opt2?.time"></span></p>
+                                                    <button type="button" @click="approveOption(req.id, 2)" class="w-full min-h-[44px] bg-brand-royal hover:bg-brand-royalHover text-white font-bold py-2.5 rounded-lg text-xs btn-press cursor-pointer">Setujui Opsi 2</button>
+                                                </div>
                                             </div>
-                                            <template x-if="req.askPjForGmeet && (req.opt1?.isOnline || (req.hasOpt2 && req.opt2?.isOnline))">
-                                                <p class="text-xs text-amber-900 font-semibold bg-amber-50 p-3.5 rounded-lg border border-amber-300">Dosen meminta link Google Meet apabila opsi kelas online disetujui.</p>
-                                            </template>
+                                            <p x-show="req.askPjForGmeet && (req.opt1?.isOnline || (req.hasOpt2 && req.opt2?.isOnline))" class="text-xs text-amber-900 font-semibold bg-amber-50 p-3.5 rounded-lg border border-amber-300">Dosen meminta link Google Meet apabila opsi kelas online disetujui.</p>
                                         </div>
                                     </article>
                                 </template>
@@ -943,43 +1013,37 @@
                                     Cek Tugas Mandiri (<span x-text="remainingTasksCount"></span> Tersisa)
                                 </button>
                             </div>
-                            <template x-if="getPendingRequests().length > 0">
-                                <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 sm:p-5 space-y-4">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="w-6 h-6 rounded-full bg-brand-royal text-white flex items-center justify-center font-bold text-xs shrink-0" aria-hidden="true">V</div>
+                            <div id="mhs-voting-section" x-show="getPendingRequests().length > 0" class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 sm:p-5 space-y-4">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-6 h-6 rounded-full bg-brand-royal text-white flex items-center justify-center font-bold text-xs shrink-0" aria-hidden="true">V</div>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-slate-900">Voting Perubahan Jadwal</h3>
+                                        <p class="text-xs text-slate-600">Pilih alternatif waktu yang sesuai. 1 mahasiswa = 1 suara (Kuorum: 18 suara).</p>
+                                    </div>
+                                </div>
+                                <template x-for="req in getPendingRequests()" :key="'mhs-poll-'+req.id">
+                                    <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                                         <div>
-                                            <h3 class="text-sm font-bold text-slate-900">Voting Perubahan Jadwal</h3>
-                                            <p class="text-xs text-slate-600">Pilih alternatif waktu yang sesuai. 1 mahasiswa = 1 suara (Kuorum: 18 suara).</p>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <p class="font-bold text-slate-900 text-sm" x-text="getCourse(req.scheduleId).course + ' (' + getCourse(req.scheduleId).dosen + ')'"></p>
+                                                <span x-show="hasReachedQuorum(req)" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 anim-badge-pop">Kuorum Tercapai</span>
+                                            </div>
+                                            <p class="text-xs text-slate-600 mt-1">Suara masuk: <span class="font-bold text-blue-700" x-text="getTotalVotes(req) + '/34 mahasiswa'"></span></p>
+                                        </div>
+                                        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                                            <button type="button" @click="addVote(req.id, 'opt1')" :disabled="Boolean(hasUserVoted[req.id])" :class="hasUserVoted[req.id] ? 'bg-slate-200 text-slate-600' : 'bg-emerald-700 hover:bg-emerald-800 text-white'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
+                                                Opsi 1: <span x-text="req.opt1?.day + ' ' + req.opt1?.time"></span> (<span x-text="req.votes?.opt1 || 0"></span>)
+                                            </button>
+                                            <button type="button" x-show="req.hasOpt2" @click="addVote(req.id, 'opt2')" :disabled="Boolean(hasUserVoted[req.id])" :class="hasUserVoted[req.id] ? 'bg-slate-200 text-slate-600' : 'bg-brand-royal hover:bg-brand-royalHover text-white'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
+                                                Opsi 2: <span x-text="req.opt2?.day + ' ' + req.opt2?.time"></span> (<span x-text="req.votes?.opt2 || 0"></span>)
+                                            </button>
+                                            <button type="button" @click="addVote(req.id, 'reject')" :disabled="Boolean(hasUserVoted[req.id])" :class="hasUserVoted[req.id] ? 'bg-slate-100 text-slate-600 border-slate-300' : 'bg-white border-red-300 text-red-700 hover:bg-red-50'" class="min-h-[44px] px-3.5 py-2 border rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
+                                                Bentrok (<span x-text="req.votes?.reject || 0"></span>)
+                                            </button>
                                         </div>
                                     </div>
-                                    <template x-for="req in getPendingRequests()" :key="'mhs-poll-'+req.id">
-                                        <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                                            <div>
-                                                <div class="flex flex-wrap items-center gap-2">
-                                                    <p class="font-bold text-slate-900 text-sm" x-text="getCourse(req.scheduleId).course + ' (' + getCourse(req.scheduleId).dosen + ')'"></p>
-                                                    <template x-if="hasReachedQuorum(req)">
-                                                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 anim-badge-pop">Kuorum Tercapai</span>
-                                                    </template>
-                                                </div>
-                                                <p class="text-xs text-slate-600 mt-1">Suara masuk: <span class="font-bold text-blue-700" x-text="getTotalVotes(req) + '/34 mahasiswa'"></span></p>
-                                            </div>
-                                            <div class="flex flex-wrap gap-2 w-full md:w-auto">
-                                                <button type="button" @click="addVote(req.id, 'opt1')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-200 text-slate-600' : 'bg-emerald-700 hover:bg-emerald-800 text-white'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
-                                                    Opsi 1: <span x-text="req.opt1?.day + ' ' + req.opt1?.time"></span> (<span x-text="req.votes?.opt1 || 0"></span>)
-                                                </button>
-                                                <template x-if="req.hasOpt2">
-                                                    <button type="button" @click="addVote(req.id, 'opt2')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-200 text-slate-600' : 'bg-brand-royal hover:bg-brand-royalHover text-white'" class="min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
-                                                        Opsi 2: <span x-text="req.opt2?.day + ' ' + req.opt2?.time"></span> (<span x-text="req.votes?.opt2 || 0"></span>)
-                                                    </button>
-                                                </template>
-                                                <button type="button" @click="addVote(req.id, 'reject')" :disabled="hasUserVoted[req.id]" :class="hasUserVoted[req.id] ? 'bg-slate-100 text-slate-600 border-slate-300' : 'bg-white border-red-300 text-red-700 hover:bg-red-50'" class="min-h-[44px] px-3.5 py-2 border rounded-lg text-xs font-bold flex-1 sm:flex-none btn-press cursor-pointer">
-                                                    Bentrok (<span x-text="req.votes?.reject || 0"></span>)
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </template>
-                                </div>
-                            </template>
+                                </template>
+                            </div>
                         </section>
                     </template>
 
@@ -990,12 +1054,30 @@
                                 <h2 id="heading-tabel-jadwal" class="text-lg font-bold text-slate-900">Jadwal Perkuliahan S1 SI 2025 C</h2>
                                 <p class="text-xs text-slate-600 mt-0.5">Pantau jadwal reguler dan pembaruan jadwal perkuliahan.</p>
                             </div>
-                            <div class="relative inline-grid grid-cols-2 p-1 bg-slate-200 rounded-full border border-slate-300 self-start md:self-auto" role="group" aria-label="Mode tampilan jadwal">
-                                <span aria-hidden="true" class="view-toggle-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-brand-royal shadow-sm pointer-events-none" :class="scheduleView === 'realtime' ? 'translate-x-full' : 'translate-x-0'"></span>
-                                <button type="button" @click="scheduleView = 'master'" :aria-pressed="scheduleView === 'master'" :class="scheduleView === 'master' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 btn-press cursor-pointer whitespace-nowrap">Jadwal Reguler</button>
-                                <button type="button" @click="scheduleView = 'realtime'" :aria-pressed="scheduleView === 'realtime'" :class="scheduleView === 'realtime' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-200 btn-press cursor-pointer whitespace-nowrap">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-300" :class="scheduleView === 'realtime' ? 'live-dot-pulse' : ''" aria-hidden="true"></span> Jadwal Terkini
+                            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto self-start md:self-auto no-print">
+                                <button type="button" @click="isModalHistoryOpen = true" aria-label="Lihat riwayat perubahan jadwal dan kehadiran" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-bold btn-press cursor-pointer">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span>Riwayat</span>
                                 </button>
+                                <button type="button" @click="exportAttendanceCsv()" aria-label="Ekspor rekap jadwal dan presensi ke CSV" class="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-bold btn-press cursor-pointer">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <span>Rekap .csv</span>
+                                </button>
+                                <button type="button" @click="exportScheduleIcs()" aria-label="Ekspor jadwal ke file kalender .ics" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-bold btn-press cursor-pointer">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <span>Simpan .ics</span>
+                                </button>
+                                <button type="button" @click="window.print()" aria-label="Cetak atau simpan jadwal sebagai PDF" class="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-bold btn-press cursor-pointer">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                    <span>Cetak / PDF</span>
+                                </button>
+                                <div class="relative grid sm:inline-grid grid-cols-2 w-full sm:w-auto max-w-full p-1 bg-slate-200 rounded-full border border-slate-300" role="group" aria-label="Mode tampilan jadwal">
+                                    <span aria-hidden="true" class="view-toggle-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-brand-royal shadow-sm pointer-events-none" :class="scheduleView === 'realtime' ? 'translate-x-full' : 'translate-x-0'"></span>
+                                    <button type="button" @click="scheduleView = 'master'" :aria-pressed="scheduleView === 'master'" :class="scheduleView === 'master' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 min-h-[40px] px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 btn-press cursor-pointer whitespace-nowrap">Jadwal Reguler</button>
+                                    <button type="button" @click="scheduleView = 'realtime'" :aria-pressed="scheduleView === 'realtime'" :class="scheduleView === 'realtime' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 min-h-[40px] px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-200 btn-press cursor-pointer whitespace-nowrap">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-300" :class="scheduleView === 'realtime' ? 'live-dot-pulse' : ''" aria-hidden="true"></span> Jadwal Terkini
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -1104,52 +1186,44 @@
                                                         </div>
                                                     </div>
                                                     <div class="pt-2.5 border-t border-slate-200/80 text-xs">
-                                                        <template x-if="scheduleView === 'master'">
-                                                            <div class="space-y-2">
-                                                                <div class="flex items-center justify-between gap-2">
-                                                                    <span class="font-semibold text-slate-800" x-text="'Ruang ' + item.room"></span>
-                                                                    <span class="text-slate-600">Tatap Muka</span>
+                                                        <div x-show="scheduleView === 'master'" class="space-y-2">
+                                                            <div class="flex items-center justify-between gap-2">
+                                                                <span class="font-semibold text-slate-800" x-text="'Ruang ' + item.room"></span>
+                                                                <span class="text-slate-600">Tatap Muka</span>
+                                                            </div>
+                                                            <div x-show="item.isHadir" class="space-y-2 pt-0.5">
+                                                                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
+                                                                <div x-show="role === 'mhs'" class="flex items-center gap-2 w-full">
+                                                                    <button type="button" @click="markStudentPresent(item)" :disabled="Boolean(hasStudentAttended(item))" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="flex-1 min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
+                                                                        <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                                        <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
+                                                                    </button>
+                                                                    <button type="button" x-show="hasStudentAttended(item)" @click="cancelStudentPresent(item)" :disabled="Boolean(inFlightAttend[item.id])" class="min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border border-red-300 bg-white hover:bg-red-50 text-red-700 shrink-0 btn-press cursor-pointer">Batal</button>
                                                                 </div>
-                                                                <template x-if="item.isHadir">
-                                                                    <div class="space-y-2 pt-0.5">
-                                                                        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
-                                                                        <template x-if="role === 'mhs'">
-                                                                            <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
-                                                                                <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                                                                <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
-                                                                            </button>
-                                                                        </template>
-                                                                    </div>
-                                                                </template>
                                                             </div>
-                                                        </template>
-                                                        <template x-if="scheduleView === 'realtime'">
-                                                            <div>
-                                                                <template x-if="item.isMovedAway"><span class="text-xs text-slate-600">Jadwal dialihkan.</span></template>
-                                                                <template x-if="item.isAsyncTask"><span class="inline-block text-[11px] font-semibold bg-purple-50 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-md">Tugas Mandiri</span></template>
-                                                                <template x-if="!item.isMovedAway && !item.isAsyncTask">
-                                                                    <div class="space-y-2">
-                                                                        <p class="font-semibold" :class="item.effectiveOnline ? 'text-emerald-800' : 'text-slate-800'" x-text="item.effectiveOnline ? 'Daring (Online)' : 'Ruang ' + item.room"></p>
-                                                                        <div class="flex flex-wrap gap-2">
-                                                                            <template x-if="item.effectiveOnline && item.gmeetLink"><a :href="item.gmeetLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 btn-press">Link GMeet</a></template>
-                                                                            <template x-if="item.effectiveOnline && !item.gmeetLink"><span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">Menunggu Link Meet</span></template>
-                                                                            <template x-if="item.isRescheduled"><a :href="getGoogleCalendarUrl(item)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 btn-press">+ Google Calendar</a></template>
-                                                                        </div>
-                                                                        <template x-if="item.isHadir">
-                                                                            <div class="space-y-2">
-                                                                                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
-                                                                                <template x-if="role === 'mhs'">
-                                                                                    <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
-                                                                                        <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                                                                        <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
-                                                                                    </button>
-                                                                                </template>
-                                                                            </div>
-                                                                        </template>
+                                                        </div>
+                                                        <div x-show="scheduleView === 'realtime'">
+                                                            <span x-show="item.isMovedAway" class="text-xs text-slate-600">Jadwal dialihkan.</span>
+                                                            <span x-show="item.isAsyncTask" class="inline-block text-[11px] font-semibold bg-purple-50 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-md">Tugas Mandiri</span>
+                                                            <div x-show="!item.isMovedAway && !item.isAsyncTask" class="space-y-2">
+                                                                <p class="font-semibold" :class="item.effectiveOnline ? 'text-emerald-800' : 'text-slate-800'" x-text="item.effectiveOnline ? 'Daring (Online)' : 'Ruang ' + item.room"></p>
+                                                                <div class="flex flex-wrap gap-2">
+                                                                    <a x-show="item.effectiveOnline && item.gmeetLink" :href="item.gmeetLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800 btn-press">Link GMeet</a>
+                                                                    <span x-show="item.effectiveOnline && !item.gmeetLink" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">Menunggu Link Meet</span>
+                                                                    <a x-show="item.isRescheduled" :href="getGoogleCalendarUrl(item)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 btn-press">+ Google Calendar</a>
+                                                                </div>
+                                                                <div x-show="item.isHadir" class="space-y-2">
+                                                                    <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
+                                                                    <div x-show="role === 'mhs'" class="flex items-center gap-2 w-full">
+                                                                        <button type="button" @click="markStudentPresent(item)" :disabled="Boolean(hasStudentAttended(item))" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="flex-1 min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center gap-1.5 btn-press cursor-pointer">
+                                                                            <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                                            <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
+                                                                        </button>
+                                                                        <button type="button" x-show="hasStudentAttended(item)" @click="cancelStudentPresent(item)" :disabled="Boolean(inFlightAttend[item.id])" class="min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border border-red-300 bg-white hover:bg-red-50 text-red-700 shrink-0 btn-press cursor-pointer">Batal</button>
                                                                     </div>
-                                                                </template>
+                                                                </div>
                                                             </div>
-                                                        </template>
+                                                        </div>
                                                     </div>
                                                 </article>
                                             </template>
@@ -1171,18 +1245,16 @@
                                                             :class="{ 'schedule-row-ongoing': isClassOngoing(item, dayName), 'bg-blue-50/40': scheduleView === 'realtime' && item.isMovedHere, 'opacity-65': scheduleView === 'realtime' && item.isMovedAway, 'bg-purple-50/30': scheduleView === 'realtime' && item.isAsyncTask, 'bg-emerald-50/30': scheduleView === 'realtime' && item.isHadir && !item.isMovedAway }">
                                                             <td class="py-4 px-5 align-top font-bold text-slate-800 space-y-1.5">
                                                                 <span class="inline-block px-2.5 py-1 rounded-md border border-slate-300 bg-white" :class="item.isMovedAway ? 'line-through text-slate-600' : ''"><span x-text="item.displayTime"></span></span>
-                                                                <template x-if="isClassOngoing(item, dayName)">
-                                                                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-300 text-[11px] font-bold anim-badge-pop">
-                                                                        <span class="w-2 h-2 rounded-full bg-red-600 live-dot-pulse" aria-hidden="true"></span> Sedang Berlangsung
-                                                                    </div>
-                                                                </template>
+                                                                <div x-show="isClassOngoing(item, dayName)" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-300 text-[11px] font-bold anim-badge-pop">
+                                                                    <span class="w-2 h-2 rounded-full bg-red-600 live-dot-pulse" aria-hidden="true"></span> Sedang Berlangsung
+                                                                </div>
                                                             </td>
                                                             <td class="py-4 px-5 align-top">
                                                                 <p class="font-bold text-slate-900 text-sm" :class="item.isMovedAway ? 'line-through text-slate-600' : ''" x-text="item.course"></p>
                                                                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                                                                     <span class="inline-block text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md" x-text="item.sks + ' SKS'"></span>
-                                                                    <template x-if="scheduleView === 'realtime' && item.isMovedHere"><span class="inline-block text-[11px] font-bold bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md border border-blue-200">Pindahan dari <span x-text="item.originalDay"></span></span></template>
-                                                                    <template x-if="scheduleView === 'realtime' && item.isMovedAway"><span class="inline-block text-[11px] font-bold bg-amber-50 text-amber-900 px-2 py-0.5 rounded-md border border-amber-300">Pindah ke <span x-text="item.movedToDay + ' (' + item.movedToTime + ')'"></span></span></template>
+                                                                    <span x-show="scheduleView === 'realtime' && item.isMovedHere" class="inline-block text-[11px] font-bold bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md border border-blue-200">Pindahan dari <span x-text="item.originalDay"></span></span>
+                                                                    <span x-show="scheduleView === 'realtime' && item.isMovedAway" class="inline-block text-[11px] font-bold bg-amber-50 text-amber-900 px-2 py-0.5 rounded-md border border-amber-300">Pindah ke <span x-text="item.movedToDay + ' (' + item.movedToTime + ')'"></span></span>
                                                                 </div>
                                                             </td>
                                                             <td class="py-4 px-5 align-top">
@@ -1190,56 +1262,44 @@
                                                                 <span x-show="role === 'dosen' && isMyCourse(item.dosen)" class="inline-block mt-1 text-[11px] font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">Dosen Pengajar</span>
                                                             </td>
                                                             <td class="py-4 px-5 align-top">
-                                                                <template x-if="scheduleView === 'master'">
-                                                                    <div class="space-y-2">
-                                                                        <p class="font-semibold text-slate-800" x-text="'Ruang ' + item.room"></p>
-                                                                        <span class="inline-block text-xs text-slate-600">Tatap Muka</span>
-                                                                        <template x-if="item.isHadir">
-                                                                            <div class="flex flex-col items-start gap-2 pt-0.5">
-                                                                                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
-                                                                                <template x-if="role === 'mhs'">
-                                                                                    <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 btn-press cursor-pointer">
-                                                                                        <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                                                                        <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
-                                                                                    </button>
-                                                                                </template>
-                                                                            </div>
-                                                                        </template>
+                                                                <div x-show="scheduleView === 'master'" class="space-y-2">
+                                                                    <p class="font-semibold text-slate-800" x-text="'Ruang ' + item.room"></p>
+                                                                    <span class="inline-block text-xs text-slate-600">Tatap Muka</span>
+                                                                    <div x-show="item.isHadir" class="flex flex-col items-start gap-2 pt-0.5">
+                                                                        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
+                                                                        <div x-show="role === 'mhs'" class="flex flex-wrap items-center gap-1.5">
+                                                                            <button type="button" @click="markStudentPresent(item)" :disabled="Boolean(hasStudentAttended(item))" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 btn-press cursor-pointer">
+                                                                                <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                                                <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
+                                                                            </button>
+                                                                            <button type="button" x-show="hasStudentAttended(item)" @click="cancelStudentPresent(item)" :disabled="Boolean(inFlightAttend[item.id])" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border border-red-300 bg-white hover:bg-red-50 text-red-700 btn-press cursor-pointer">Batal</button>
+                                                                        </div>
                                                                     </div>
-                                                                </template>
-                                                                <template x-if="scheduleView === 'realtime'">
-                                                                    <div>
-                                                                        <template x-if="item.isMovedAway"><span class="text-xs text-slate-600">Jadwal dialihkan.</span></template>
-                                                                        <template x-if="item.isAsyncTask"><span class="inline-block text-[11px] font-semibold bg-purple-50 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-md">Tugas Mandiri</span></template>
-                                                                        <template x-if="!item.isMovedAway && !item.isAsyncTask">
-                                                                            <div class="space-y-2">
-                                                                                <p class="font-semibold" :class="item.effectiveOnline ? 'text-emerald-800' : 'text-slate-800'"><span x-text="item.effectiveOnline ? 'Daring (Online)' : 'Ruang ' + item.room"></span></p>
-                                                                                <template x-if="item.effectiveOnline">
-                                                                                    <div class="flex flex-wrap gap-1.5">
-                                                                                        <template x-if="item.gmeetLink"><a :href="item.gmeetLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">Link GMeet</a></template>
-                                                                                        <template x-if="!item.gmeetLink"><span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">Menunggu Link Meet</span></template>
-                                                                                    </div>
-                                                                                </template>
-                                                                                <template x-if="item.isRescheduled">
-                                                                                    <div>
-                                                                                        <a :href="getGoogleCalendarUrl(item)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Google Calendar</a>
-                                                                                    </div>
-                                                                                </template>
-                                                                                <template x-if="item.isHadir">
-                                                                                    <div class="flex flex-col items-start gap-2">
-                                                                                        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
-                                                                                        <template x-if="role === 'mhs'">
-                                                                                            <button type="button" @click="markStudentPresent(item)" :disabled="hasStudentAttended(item)" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 btn-press cursor-pointer">
-                                                                                                <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                                                                                <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
-                                                                                            </button>
-                                                                                        </template>
-                                                                                    </div>
-                                                                                </template>
+                                                                </div>
+                                                                <div x-show="scheduleView === 'realtime'">
+                                                                    <span x-show="item.isMovedAway" class="text-xs text-slate-600">Jadwal dialihkan.</span>
+                                                                    <span x-show="item.isAsyncTask" class="inline-block text-[11px] font-semibold bg-purple-50 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-md">Tugas Mandiri</span>
+                                                                    <div x-show="!item.isMovedAway && !item.isAsyncTask" class="space-y-2">
+                                                                        <p class="font-semibold" :class="item.effectiveOnline ? 'text-emerald-800' : 'text-slate-800'"><span x-text="item.effectiveOnline ? 'Daring (Online)' : 'Ruang ' + item.room"></span></p>
+                                                                        <div x-show="item.effectiveOnline" class="flex flex-wrap gap-1.5">
+                                                                            <a x-show="item.gmeetLink" :href="item.gmeetLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800">Link GMeet</a>
+                                                                            <span x-show="!item.gmeetLink" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">Menunggu Link Meet</span>
+                                                                        </div>
+                                                                        <div x-show="item.isRescheduled">
+                                                                            <a :href="getGoogleCalendarUrl(item)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Google Calendar</a>
+                                                                        </div>
+                                                                        <div x-show="item.isHadir" class="flex flex-col items-start gap-2">
+                                                                            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Dosen Hadir (<span x-text="item.attendanceCount + '/34'"></span>)</span>
+                                                                            <div x-show="role === 'mhs'" class="flex flex-wrap items-center gap-1.5">
+                                                                                <button type="button" @click="markStudentPresent(item)" :disabled="Boolean(hasStudentAttended(item))" :class="hasStudentAttended(item) ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-brand-royal hover:bg-brand-royalHover text-white border-brand-royal'" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 btn-press cursor-pointer">
+                                                                                    <svg x-show="hasStudentAttended(item)" class="w-4 h-4 text-emerald-700 anim-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                                                    <span x-text="hasStudentAttended(item) ? 'Sudah Presensi' : 'Hadir Kelas'"></span>
+                                                                                </button>
+                                                                                <button type="button" x-show="hasStudentAttended(item)" @click="cancelStudentPresent(item)" :disabled="Boolean(inFlightAttend[item.id])" class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border border-red-300 bg-white hover:bg-red-50 text-red-700 btn-press cursor-pointer">Batal</button>
                                                                             </div>
-                                                                        </template>
+                                                                        </div>
                                                                     </div>
-                                                                </template>
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                     </template>
@@ -1255,13 +1315,13 @@
             </main>
 
             <!-- FLOATING BACK TO TOP BUTTON -->
-            <button type="button" x-data="{ visible: false }" @pantaudos-scroll.window="visible = ($event.detail > 320)" x-show="visible" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-2 scale-95" @click="document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Kembali ke atas halaman" title="Kembali ke atas" class="fixed bottom-[72px] lg:bottom-6 right-4 lg:right-6 z-30 min-w-[44px] min-h-[44px] px-3 py-2 rounded-full bg-brand-navy hover:bg-slate-800 text-white border border-slate-700 shadow-lg inline-flex items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer back-to-top-btn">
+            <button type="button" x-data="{ visible: false }" @pantaudos-scroll.window="visible = ($event.detail > 320)" x-show="visible" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-2 scale-95" @click="document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Kembali ke atas halaman" title="Kembali ke atas" class="fixed bottom-[72px] lg:bottom-6 right-4 lg:right-6 z-30 min-w-[44px] min-h-[44px] px-3 py-2 rounded-full bg-brand-navy hover:bg-slate-800 text-white border border-slate-700 shadow-lg inline-flex items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer back-to-top-btn safe-floating-btt">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7"/></svg>
                 <span class="hidden sm:inline">Ke Atas</span>
             </button>
 
             <!-- MOBILE BOTTOM NAVIGATION BAR (lg:hidden) -->
-            <nav aria-label="Navigasi cepat mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+            <nav aria-label="Navigasi cepat mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-sm border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-bottom">
                 <div class="grid grid-cols-3">
                     <button type="button" @click="activeMenu = 'dashboard'; isSidebarOpen = false" :aria-current="activeMenu === 'dashboard' ? 'page' : false" :class="activeMenu === 'dashboard' ? 'text-brand-royal font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'" class="relative min-h-[56px] py-2 px-2 flex flex-col items-center justify-center gap-1 text-[11px] transition-colors btn-press cursor-pointer">
                         <span x-show="activeMenu === 'dashboard'" class="absolute top-0 inset-x-5 h-0.5 rounded-b-full bg-brand-royal" aria-hidden="true"></span>
@@ -1291,7 +1351,7 @@
         <!-- OFFCANVAS PROFILE PANEL -->
         <div x-show="isProfileOpen" role="dialog" aria-modal="true" aria-labelledby="dialog-profile-title" class="fixed inset-0 z-[70] flex justify-end" x-cloak>
             <div class="absolute inset-0 bg-brand-navy/60" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="isProfileOpen = false" aria-hidden="true"></div>
-            <div class="relative w-full max-w-sm bg-white h-full shadow-2xl flex flex-col transform overflow-y-auto custom-scrollbar pb-16 drawer-slide-panel" x-transition:enter="transition duration-200" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
+            <div class="relative w-full max-w-sm bg-white h-full shadow-2xl flex flex-col transform overflow-y-auto custom-scrollbar mobile-scroll-contain pb-16 safe-drawer-pb drawer-slide-panel" x-transition:enter="transition duration-200" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
                 <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                     <h2 id="dialog-profile-title" class="text-lg font-bold text-slate-900">Profil Saya</h2>
                     <button type="button" @click="isProfileOpen = false" aria-label="Tutup panel profil" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors">
@@ -1495,9 +1555,21 @@
                     </div>
 
                     <div x-show="formReq.type === 'task'">
-                        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
-                            <label for="task-note-input" class="block text-xs font-bold text-purple-950 mb-1.5">Catatan Instruksi Tugas</label>
-                            <textarea id="task-note-input" x-model="formReq.taskNote" :required="formReq.type === 'task'" class="w-full border border-purple-300 rounded-lg p-3 text-xs bg-white text-slate-900 resize-none" rows="3" placeholder="Contoh: Silakan rampungkan pengerjaan modul pekan lalu dan unggah ke forum kuliah..."></textarea>
+                        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200 space-y-3">
+                            <div>
+                                <label for="task-note-input" class="block text-xs font-bold text-purple-950 mb-1.5">Catatan Instruksi Tugas</label>
+                                <textarea id="task-note-input" x-model="formReq.taskNote" :required="formReq.type === 'task'" class="w-full border border-purple-300 rounded-lg p-3 text-xs bg-white text-slate-900 resize-none" rows="3" placeholder="Contoh: Silakan rampungkan pengerjaan modul pekan lalu dan unggah ke forum kuliah..."></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="task-deadline-input" class="block text-xs font-bold text-purple-950 mb-1">Deadline Pengumpulan (Opsional)</label>
+                                    <input id="task-deadline-input" type="datetime-local" x-model="formReq.taskDeadline" class="w-full min-h-[44px] border border-purple-300 rounded-lg px-2.5 py-2 text-xs bg-white text-slate-900">
+                                </div>
+                                <div>
+                                    <label for="task-link-input" class="block text-xs font-bold text-purple-950 mb-1">Link Pengumpulan / Materi (Opsional)</label>
+                                    <input id="task-link-input" type="url" x-model="formReq.taskLink" placeholder="https://classroom.google.com/..." class="w-full min-h-[44px] border border-purple-300 rounded-lg px-3 py-2 text-xs bg-white text-slate-900">
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1549,7 +1621,38 @@
             </div>
         </div>
 
+        <!-- MODAL RIWAYAT PERUBAHAN JADWAL & KEHADIRAN -->
+        <div x-show="isModalHistoryOpen" role="dialog" aria-modal="true" aria-labelledby="dialog-history-title" class="fixed inset-0 z-[75] flex items-center justify-center p-4" x-cloak>
+            <div class="absolute inset-0 bg-brand-navy/60" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="isModalHistoryOpen = false" aria-hidden="true"></div>
+            <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-xl border border-slate-200 z-10 max-h-[85dvh] flex flex-col overflow-hidden modal-panel-transition" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-2" x-transition:enter-end="opacity-100 scale-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100 translate-y-0" x-transition:leave-end="opacity-0 scale-95 translate-y-2">
+                <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                    <div>
+                        <h2 id="dialog-history-title" class="font-bold text-slate-900 text-base">Riwayat Perubahan &amp; Kehadiran</h2>
+                        <p class="text-xs text-slate-600 mt-0.5">Catatan aktivitas jadwal, tugas mandiri, dan konfirmasi dosen.</p>
+                    </div>
+                    <button type="button" @click="isModalHistoryOpen = false" aria-label="Tutup modal riwayat" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200/60">
+                        <span aria-hidden="true">&#10005;</span>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto custom-scrollbar space-y-3">
+                    <template x-if="scheduleHistoryLogs.length === 0">
+                        <p class="text-xs text-slate-600 text-center py-6">Belum ada riwayat perubahan jadwal atau kehadiran yang tercatat.</p>
+                    </template>
+                    <template x-for="h in scheduleHistoryLogs" :key="'hist-' + h.id">
+                        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-blue-800" x-text="h.target"></span>
+                                <span class="text-[11px] text-slate-600" x-text="h.time"></span>
+                            </div>
+                            <p class="text-xs text-slate-800 whitespace-pre-line leading-relaxed break-words" x-text="h.message"></p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
     </div>
 
+    <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>

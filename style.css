@@ -35,11 +35,86 @@ textarea:disabled,
     outline-offset: 2px;
 }
 
+/* Mobile & Touch Optimization Base (Android & iOS Safari/PWA) */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+summary,
+label,
+[role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
 /* Mobile Keyboard Scroll Comfort (R-03) */
 input,
 select,
 textarea {
     scroll-margin-bottom: 120px;
+}
+
+/* Prevent iOS Safari native date/time picker horizontal overflow */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* Smooth Momentum Scroll & Overscroll Containment */
+.mobile-scroll-contain {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+}
+
+/* Safe-Area Insets for iPhone Notch / Dynamic Island & Home Indicator */
+.safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-drawer-pb {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 1023px) {
+    .safe-main-pb {
+        padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .safe-floating-btt {
+        bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+        right: calc(1rem + env(safe-area-inset-right, 0px));
+    }
+
+    .safe-toast-pos {
+        bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+        right: calc(1rem + env(safe-area-inset-right, 0px));
+    }
+}
+
+/* Prevent iOS Safari Auto-Zoom when Focusing Inputs (< 16px triggers forced zoom) */
+@media (max-width: 768px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
 }
 
 /* Skip Link */
@@ -881,4 +956,105 @@ html[data-theme="dark"] .back-to-top-btn {
 
 html[data-theme="dark"] .back-to-top-btn:hover {
     background-color: #1D4ED8;
+}
+
+/* ==========================================================================
+   PRINT / SAVE AS PDF MODE (@media print)
+   ========================================================================== */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    html,
+    body {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    body > div:not([style*="display: none"]),
+    body > div:not([style*="display: none"]) > div:not([style*="display: none"]),
+    #main-content {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        display: block !important;
+        background: #FFFFFF !important;
+    }
+
+    [style*="display: none"],
+    aside,
+    header,
+    nav,
+    .skip-link,
+    .theme-toggle-btn,
+    .back-to-top-btn,
+    .no-print,
+    [role="status"],
+    [role="dialog"],
+    [aria-label="Ringkasan aktivitas kelas"],
+    [aria-labelledby="heading-pengumuman"],
+    [aria-labelledby="heading-dosen"],
+    [aria-labelledby="heading-pj"],
+    [aria-labelledby="heading-mhs"],
+    [aria-label="Filter hari perkuliahan"] {
+        display: none !important;
+    }
+
+    #main-content {
+        padding: 0 !important;
+    }
+
+    /* Force crisp ink-friendly print styling even when Dark Mode is active */
+    html[data-theme="dark"] .bg-white,
+    html[data-theme="dark"] .bg-slate-50,
+    html[data-theme="dark"] .bg-slate-100,
+    html[data-theme="dark"] .bg-slate-100\/80,
+    html[data-theme="dark"] .day-header-today {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    html[data-theme="dark"] .text-slate-900,
+    html[data-theme="dark"] .text-slate-800,
+    html[data-theme="dark"] .text-slate-700,
+    html[data-theme="dark"] .text-slate-600,
+    .day-header-today,
+    .day-header-today h3,
+    .day-header-today span {
+        color: #0F172A !important;
+    }
+
+    .day-header-today {
+        background-color: #F1F5F9 !important;
+        border-bottom: 1px solid #94A3B8 !important;
+    }
+
+    [aria-labelledby="heading-tabel-jadwal"] .anim-card-reveal,
+    [aria-labelledby="heading-tugas-mandiri"] .anim-card-reveal,
+    [aria-labelledby="heading-log-wa"] .anim-card-reveal {
+        opacity: 1 !important;
+        animation: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        margin-bottom: 12px !important;
+    }
+
+    [aria-labelledby="heading-tabel-jadwal"] button,
+    [aria-labelledby="heading-tugas-mandiri"] button,
+    [aria-labelledby="heading-log-wa"] button {
+        display: none !important;
+    }
+
+    table {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
 }

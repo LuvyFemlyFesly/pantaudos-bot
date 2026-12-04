@@ -24,7 +24,15 @@ const QUORUM_THRESHOLD = 18; // 50% + 1 dari 34 Mahasiswa
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const app = express();
-app.use(cors());
+app.use(cors({
+    origin: [
+        'http://127.0.0.1:5500',
+        'http://localhost:5500',
+        'https://pantaudos.app',
+        'https://www.pantaudos.app',
+        /\.vercel\.app$/
+    ]
+}));
 app.use(express.json());
 
 let isClientReady = false;
@@ -374,10 +382,26 @@ client.on('message', async (msg) => {
                 supabase.from('requests').select('*')
             ]);
 
+            const COURSE_ALIASES = {
+                pemweb: 'pemrograman web',
+                web: 'pemrograman web',
+                pbd: 'pemrograman basis data',
+                basdat: 'pemrograman basis data',
+                erp: 'perencanaan sumber daya perusahaan',
+                psdp: 'perencanaan sumber daya perusahaan',
+                mpb: 'manajemen proses bisnis',
+                td: 'transformasi digital',
+                transdig: 'transformasi digital',
+                apsi: 'analisis dan perancangan sistem informasi',
+                kjsi: 'keamanan jaringan dan sistem informasi',
+                jarkom: 'keamanan jaringan dan sistem informasi'
+            };
+            const normalizedKeyword = COURSE_ALIASES[keyword] || keyword;
+
             const course = (schedules || []).find(s => {
                 const lowerCourse = s.course.toLowerCase();
-                const initials = lowerCourse.split(' ').map(w => w[0]).join('');
-                return lowerCourse.includes(keyword) || initials === keyword;
+                const initials = lowerCourse.split(/\s+/).map(w => w[0]).join('');
+                return lowerCourse.includes(normalizedKeyword) || lowerCourse.includes(keyword) || initials === keyword;
             });
 
             if (!course) return await msg.reply(`Data mata kuliah yang mengandung kata "${keyword}" tidak ditemukan.`);
@@ -493,10 +517,11 @@ client.on('vote_update', async (vote) => {
         if (!reqData || !reqData.opt1) return;
 
         if (!pollVoterChoices.has(targetPollId)) {
-            pollVoterChoices.set(targetPollId, new Map());
+            const persistedMap = new Map(Object.entries(reqData.votes?.wa_voters || {}));
+            pollVoterChoices.set(targetPollId, persistedMap);
         }
         const voterMap = pollVoterChoices.get(targetPollId);
-        const prevChoice = voterMap.get(voterId) || null;
+        const prevChoice = voterMap.get(voterId) || reqData.votes?.wa_voters?.[voterId] || null;
 
         let newChoice = null;
         if (vote.selectedOptions && vote.selectedOptions.length > 0) {
@@ -517,7 +542,9 @@ client.on('vote_update', async (vote) => {
 
         if (prevChoice === newChoice) return;
 
-        const newVotes = { ...(reqData.votes || { opt1: 0, opt2: 0, reject: 0 }) };
+        const existingVotes = reqData.votes || { opt1: 0, opt2: 0, reject: 0 };
+        const waVoters = { ...(existingVotes.wa_voters || {}) };
+        const newVotes = { ...existingVotes, wa_voters: waVoters };
 
         if (prevChoice && newVotes[prevChoice] > 0) {
             newVotes[prevChoice] = Math.max(0, newVotes[prevChoice] - 1);
@@ -528,14 +555,20 @@ client.on('vote_update', async (vote) => {
             const beforeCount = newVotes[newChoice] || 0;
             newVotes[newChoice] = beforeCount + 1;
             voterMap.set(voterId, newChoice);
+            waVoters[voterId] = newChoice;
             if (beforeCount < QUORUM_THRESHOLD && newVotes[newChoice] === QUORUM_THRESHOLD) {
                 justReachedQuorum = true;
             }
         } else {
             voterMap.delete(voterId);
+            delete waVoters[voterId];
         }
 
-        await supabase.from('requests').update({ votes: newVotes }).eq('id', reqData.id);
+        const { error: voteUpdErr } = await supabase.from('requests').update({ votes: newVotes }).eq('id', reqData.id);
+        if (voteUpdErr) {
+            console.error('❌ [VOTE UPDATE ERROR]:', voteUpdErr.message);
+            return;
+        }
 
         if (justReachedQuorum && isClientReady) {
             const { data: schedules } = await supabase.from('master_schedules').select('*');
@@ -563,17 +596,51 @@ app.get('/status', (req, res) => {
     res.json({ success: true, ready: isClientReady });
 });
 
+async function verifySupabaseUser(req, res, allowedRoles) {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!token) {
+        res.status(401).json({ success: false, error: 'Autentikasi diperlukan.' });
+        return null;
+    }
+
+    const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
+    if (authErr || !user?.email) {
+        res.status(401).json({ success: false, error: 'Sesi tidak valid atau sudah kedaluwarsa.' });
+        return null;
+    }
+
+    const { data: roleData, error: roleErr } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('email', user.email)
+        .single();
+
+    if (roleErr || !roleData || !allowedRoles.includes(roleData.role)) {
+        res.status(403).json({ success: false, error: 'Akses ditolak untuk peran akun Anda.' });
+        return null;
+    }
+
+    return { email: user.email, role: roleData.role };
+}
+
 app.post('/send-message', async (req, res) => {
     try {
+        const authUser = await verifySupabaseUser(req, res, ['dosen', 'pj', 'mhs']);
+        if (!authUser) return;
+
         const { target_id, message } = req.body;
         if (!target_id || !message) {
             return res.status(400).json({ success: false, error: 'Data tidak lengkap' });
+        }
+        if (target_id !== TARGET_GROUP_ID) {
+            return res.status(403).json({ success: false, error: 'Target tujuan tidak diizinkan.' });
         }
         if (!isClientReady) {
             return res.status(503).json({ success: false, error: 'Bot WhatsApp sedang belum siap / terputus' });
         }
 
-        await client.sendMessage(target_id, message);
+        await client.sendMessage(TARGET_GROUP_ID, String(message).slice(0, 4000));
         res.json({ success: true });
     } catch (error) {
         console.error('❌ [WA ERROR] Gagal mengirim pesan:', error.message);
@@ -583,23 +650,32 @@ app.post('/send-message', async (req, res) => {
 
 app.post('/send-poll', async (req, res) => {
     try {
-        const { target_id, title, options, id_matkul } = req.body;
+        const authUser = await verifySupabaseUser(req, res, ['dosen', 'pj']);
+        if (!authUser) return;
+
+        const { target_id, title, options, id_matkul, request_id } = req.body;
         if (!target_id || !title || !options || options.length < 2 || !id_matkul) {
             return res.status(400).json({ success: false, error: 'Data polling tidak lengkap!' });
+        }
+        if (target_id !== TARGET_GROUP_ID) {
+            return res.status(403).json({ success: false, error: 'Target tujuan tidak diizinkan.' });
         }
         if (!isClientReady) {
             return res.status(503).json({ success: false, error: 'Bot WhatsApp sedang belum siap / terputus' });
         }
 
         const pollMessage = new Poll(title, options, { allowMultipleAnswers: false });
-        const sentPoll = await client.sendMessage(target_id, pollMessage);
+        const sentPoll = await client.sendMessage(TARGET_GROUP_ID, pollMessage);
         const pollId = sentPoll?.id?._serialized;
 
         if (pollId) {
-            await supabase
-                .from('requests')
-                .update({ poll_message_id: pollId })
-                .eq('schedule_id', id_matkul);
+            const query = supabase.from('requests').update({ poll_message_id: pollId });
+            const { error: pollUpdErr } = request_id
+                ? await query.eq('id', request_id)
+                : await query.eq('schedule_id', id_matkul).eq('status', 'pending');
+            if (pollUpdErr) {
+                console.error('❌ [POLL ID UPDATE ERROR]:', pollUpdErr.message);
+            }
             return res.json({ success: true, message: 'Polling WA berhasil dikirim', poll_id: pollId });
         }
 
