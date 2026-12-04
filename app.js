@@ -595,7 +595,11 @@ window.pantaudos = function () {
         getUserName() {
             if (this.role === 'dosen') return this.currentUserTargetDosen || 'Dosen Pengampu';
             if (this.role === 'pj') return `PJ: ${this.currentUserTargetMatkul || 'Kelas'}`;
-            if (this.role === 'mhs') return 'Luvy Femly Fesly';
+            if (this.role === 'mhs') {
+                const email = (this.currentUserEmail || '').toLowerCase().trim();
+                if (email === '25151214250@mhs.unesa.ac.id') return 'Luvy Femly Fesly';
+                return email ? `Mahasiswa (${email.split('@')[0]})` : 'Anggota Kelas';
+            }
             return 'Pengguna PantauDos';
         },
 
