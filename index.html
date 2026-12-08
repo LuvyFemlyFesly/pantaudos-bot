@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=17">
+    <link rel="stylesheet" href="style.css?v=18">
     <script>(function(){function s(t){var m=document.getElementById('theme-color-meta');if(m)m.setAttribute('content',t==='dark'?'#0B1120':'#E8EEF5');}try{if(localStorage.getItem('pantaudos_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');s('dark');}}catch(e){}window.addEventListener('pantaudos-theme',function(e){s(e.detail);});})();</script>
     <script>window.tailwind=window.tailwind||{};window.tailwind.config={theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','sans-serif']},colors:{brand:{navy:'#111622',royal:'#2563EB',royalHover:'#1D4ED8',amber:'#B45309',green:'#047857',neon:'#6EE7B7',red:'#DC2626'}}}}};</script>
     <script defer src="https://cdn.tailwindcss.com"></script>
@@ -338,8 +338,8 @@
                         <span aria-hidden="true">&#10005;</span>
                     </button>
 
-                    <div x-show="searchQuery.trim().length >= 2" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.99]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-[0.99]" class="fixed sm:absolute top-[68px] sm:top-full left-3 right-3 sm:left-0 sm:right-auto sm:w-full liquid-glass bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 border border-slate-200 z-50 overflow-hidden max-h-[65dvh] sm:max-h-96 overflow-y-auto custom-scrollbar mobile-scroll-contain mt-1 sm:mt-2">
-                        <div class="sticky top-0 z-10 px-4 py-2.5 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200 flex justify-between items-center text-xs font-bold text-slate-700">
+                    <div x-show="searchQuery.trim().length >= 2" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.99]" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-[0.99]" class="fixed sm:absolute top-[68px] sm:top-full left-3 right-3 sm:left-0 sm:right-auto sm:w-full liquid-glass-menu bg-white rounded-2xl shadow-2xl ring-1 ring-slate-900/10 border border-slate-200 z-50 overflow-hidden max-h-[65dvh] sm:max-h-96 overflow-y-auto custom-scrollbar mobile-scroll-contain mt-1 sm:mt-2">
+                        <div class="sticky top-0 z-10 px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex justify-between items-center text-xs font-bold text-slate-700">
                             <span>Hasil Pencarian</span>
                             <span class="text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md" x-text="liveSearchResults.length + ' Ditemukan'"></span>
                         </div>
@@ -1102,7 +1102,7 @@
                                         <span>Ekspor</span>
                                         <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0" :class="exportOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
                                     </button>
-                                    <div x-show="exportOpen" x-cloak role="menu" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-95" class="absolute left-0 sm:left-auto sm:right-0 mt-2 w-48 liquid-glass bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-30 space-y-1">
+                                    <div x-show="exportOpen" x-cloak role="menu" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-95" class="absolute left-0 sm:left-auto sm:right-0 mt-2 w-48 liquid-glass-menu bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-30 space-y-1">
                                         <button type="button" role="menuitem" @click="exportAttendanceCsv(); exportOpen = false" class="w-full min-h-[40px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-700 inline-flex items-center gap-2.5 btn-press cursor-pointer">
                                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                             <span>Rekap .csv</span>
