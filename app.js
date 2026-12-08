@@ -82,12 +82,18 @@ window.pantaudos = function () {
         activeMenu: 'dashboard',
         scheduleView: 'master',
         selectedDayFilter: 'all',
+        scheduleStatusFilter: 'all',
         searchQuery: '',
         isSidebarOpen: false,
+        isQuickActionsOpen: false,
         isBotOnline: false,
         isAnnouncementsExpanded: true,
         isStudyAnimPaused: false,
         currentTimeTick: Date.now(),
+        deferredInstallPrompt: null,
+        isPwaStandalone: false,
+        isIosDevice: false,
+        isInstallBannerDismissed: false,
 
         masterSchedules: [
             { id: 1, day: 'Senin', time: '07:00 - 09:30', course: 'Pemrograman Basis Data', sks: 3, dosen: 'Cendra Devayana Putra', room: 'A10.01.13', is_hadir: false, attendance_count: 0 },
@@ -150,6 +156,8 @@ window.pantaudos = function () {
         },
 
         async init() {
+            this.initPwaInstallSupport();
+            this.initLiquidTapEffects();
             await this.checkCurrentSession();
             this.loadLocalStorageStates();
             await Promise.all([
@@ -174,6 +182,96 @@ window.pantaudos = function () {
                 this.currentTimeTick = Date.now();
                 this.checkUpcomingClassNotification();
             }, 15000);
+        },
+
+        initLiquidTapEffects() {
+            try {
+                if (window.__pantaudosLiquidTapBound) return;
+                window.__pantaudosLiquidTapBound = true;
+                const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+                if (reduced) return;
+
+                document.addEventListener('pointerdown', (e) => {
+                    const btn = e.target?.closest?.('button, a.btn-press, [role="button"]');
+                    if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+
+                    const rect = btn.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+
+                    const computed = window.getComputedStyle(btn);
+                    if (computed.position === 'static') {
+                        btn.classList.add('liquid-tap-host');
+                    }
+
+                    const x = e.clientX ? (e.clientX - rect.left) : rect.width / 2;
+                    const y = e.clientY ? (e.clientY - rect.top) : rect.height / 2;
+                    const size = Math.max(rect.width, rect.height, 44);
+
+                    const wave = document.createElement('span');
+                    wave.className = 'liquid-tap-wave';
+                    wave.setAttribute('aria-hidden', 'true');
+                    wave.style.setProperty('--tap-x', `${x}px`);
+                    wave.style.setProperty('--tap-y', `${y}px`);
+                    wave.style.setProperty('--tap-size', `${size}px`);
+
+                    btn.appendChild(wave);
+                    setTimeout(() => wave.remove(), 550);
+                }, { passive: true });
+            } catch (err) {
+                console.warn('Inisialisasi liquid tap gagal:', err);
+            }
+        },
+
+        initPwaInstallSupport() {
+            try {
+                this.isPwaStandalone = Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches) || window.navigator?.standalone === true;
+                this.isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                this.isInstallBannerDismissed = localStorage.getItem('pd_pwa_banner_dismissed') === 'true';
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    this.deferredInstallPrompt = e;
+                });
+                window.addEventListener('appinstalled', () => {
+                    this.deferredInstallPrompt = null;
+                    this.isPwaStandalone = true;
+                    this.showFeedback('Aplikasi Terpasang', 'PantauDos berhasil dipasang di layar utama perangkat Anda.', 'success');
+                });
+            } catch (e) {
+                console.warn('Inisialisasi PWA install gagal:', e);
+            }
+        },
+
+        get showPwaInstallBanner() {
+            return !this.isPwaStandalone && !this.isInstallBannerDismissed && (Boolean(this.deferredInstallPrompt) || this.isIosDevice);
+        },
+
+        async triggerPwaInstall() {
+            if (this.deferredInstallPrompt) {
+                try {
+                    this.deferredInstallPrompt.prompt();
+                    const choice = await this.deferredInstallPrompt.userChoice;
+                    if (choice?.outcome === 'accepted') {
+                        this.deferredInstallPrompt = null;
+                    }
+                } catch (e) {
+                    console.warn('Prompt install PWA gagal:', e);
+                }
+                return;
+            }
+            if (this.isIosDevice) {
+                this.showFeedback(
+                    'Cara Pasang di iPhone / iPad',
+                    'Ketuk ikon Share (kotak dengan panah ke atas) di Safari, lalu pilih "Add to Home Screen" (Tambahkan ke Layar Utama).',
+                    'info'
+                );
+            }
+        },
+
+        dismissInstallBanner() {
+            this.isInstallBannerDismissed = true;
+            try {
+                localStorage.setItem('pd_pwa_banner_dismissed', 'true');
+            } catch (e) {}
         },
 
         focusPollFromQuery() {
@@ -210,6 +308,13 @@ window.pantaudos = function () {
             return `${baseKey}_${emailKey}`;
         },
 
+        get mobileDockTabIndex() {
+            if (this.isProfileOpen) return 3;
+            if (this.activeMenu === 'async_board') return 1;
+            if (this.activeMenu === 'wa_logs') return 2;
+            return 0;
+        },
+
         handleGlobalKeydown(event) {
             if (event.key !== 'Escape') return;
             if (this.isModalAjukanOpen) {
@@ -222,6 +327,8 @@ window.pantaudos = function () {
                 this.isLogoutModalOpen = false;
             } else if (this.isProfileOpen) {
                 this.isProfileOpen = false;
+            } else if (this.isQuickActionsOpen) {
+                this.isQuickActionsOpen = false;
             } else if (this.isSidebarOpen) {
                 this.isSidebarOpen = false;
             } else if (this.searchQuery !== '') {
@@ -895,6 +1002,100 @@ window.pantaudos = function () {
             return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
         },
 
+        getClassCountdownLabel(item, dayName) {
+            if (!item || item.isMovedAway || item.isAsyncTask) return '';
+            if (this.scheduleView === 'master') {
+                const liveItem = this.mergedSchedules.find(s => s.id === item.id);
+                if (liveItem && (liveItem.isAsyncTask || liveItem.isRescheduled)) return '';
+            }
+            const _tick = this.currentTimeTick;
+            if (this.todayDayName !== dayName) return '';
+            const range = this.parseTimeRangeToMinutes(item.displayTime || item.time, (item.sks || 3) * 50);
+            if (!range) return '';
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+            if (nowMins >= range.start && nowMins <= range.end) {
+                const rem = Math.max(1, range.end - nowMins);
+                return `Sisa ${rem} mnt`;
+            }
+            if (range.start > nowMins) {
+                const diff = range.start - nowMins;
+                if (diff < 60) return `Mulai ${diff} mnt lagi`;
+                const h = Math.floor(diff / 60);
+                const m = diff % 60;
+                return m > 0 ? `Mulai ${h}j ${m}m lagi` : `Mulai ${h} jam lagi`;
+            }
+            return '';
+        },
+
+        setScheduleStatusFilter(status) {
+            this.scheduleStatusFilter = status;
+            if (status !== 'all' && status !== 'hadir' && this.scheduleView === 'master') {
+                this.scheduleView = 'realtime';
+            }
+        },
+
+        matchesScheduleStatusFilter(item) {
+            if (this.scheduleStatusFilter === 'all') return true;
+            if (this.scheduleStatusFilter === 'online') return Boolean(item.effectiveOnline || item.actualOnline) && !item.isMovedAway && !item.isAsyncTask;
+            if (this.scheduleStatusFilter === 'rescheduled') return Boolean(item.isRescheduled || item.isMovedHere || item.isMovedAway);
+            if (this.scheduleStatusFilter === 'task') return Boolean(item.isAsyncTask);
+            if (this.scheduleStatusFilter === 'hadir') return Boolean(item.isHadir) && !item.isMovedAway;
+            return true;
+        },
+
+        get filteredScheduleTotalCount() {
+            return this.filteredDayNames.reduce((acc, d) => acc + this.getSchedulesByDay(d).length, 0);
+        },
+
+        copyTodayScheduleForWa() {
+            const today = this.todayDayName;
+            const weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            if (!weekdays.includes(today)) {
+                this.showFeedback('Akhir Pekan', `Hari ini (${today}) tidak ada jadwal kuliah reguler.`, 'info');
+                return;
+            }
+            const items = [];
+            this.mergedSchedules.forEach(item => {
+                const effDay = item.isRescheduled ? item.actualDay : item.day;
+                if (effDay === today) {
+                    items.push({
+                        ...item,
+                        displayTime: item.isRescheduled ? item.actualTime : item.time,
+                        effectiveOnline: item.isRescheduled ? item.actualOnline : false
+                    });
+                }
+            });
+            items.sort((a, b) => (a.displayTime || '').localeCompare(b.displayTime || ''));
+            if (items.length === 0) {
+                this.showFeedback('Jadwal Kosong', `Tidak ada jadwal kuliah aktif untuk hari ${today}.`, 'info');
+                return;
+            }
+            const dateStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const lines = [
+                `*JADWAL KULIAH S1 SI 2025 C*`,
+                `${dateStr}`,
+                ``
+            ];
+            items.forEach((item, idx) => {
+                const statusParts = [];
+                if (item.isAsyncTask) statusParts.push('Dialihkan Tugas Mandiri');
+                else if (item.isRescheduled) statusParts.push('Jadwal Pengganti');
+                else statusParts.push('Reguler');
+                if (item.isHadir) statusParts.push(`Dosen Hadir (${item.attendanceCount || 0}/34)`);
+                const loc = item.isAsyncTask
+                    ? 'Tugas Mandiri (Cek PantauDos)'
+                    : (item.effectiveOnline ? (item.gmeetLink ? `Online (${item.gmeetLink})` : 'Online (Menunggu Link GMeet)') : `Ruang ${item.room}`);
+                lines.push(`${idx + 1}. *${item.course}* (${item.displayTime})`);
+                lines.push(`   Dosen: ${item.dosen}`);
+                lines.push(`   Lokasi: ${loc}`);
+                lines.push(`   Status: ${statusParts.join(' | ')}`);
+                lines.push(``);
+            });
+            lines.push(`Pantau jadwal & presensi: ${window.location.origin}`);
+            this.copyText(lines.join('\n'), 'Ringkasan jadwal hari ini berhasil disalin, siap tempel ke WA!');
+        },
+
         get nextClassTodaySummary() {
             const _tick = this.currentTimeTick;
             const today = this.todayDayName;
@@ -921,6 +1122,7 @@ window.pantaudos = function () {
             const now = new Date();
             const nowMins = now.getHours() * 60 + now.getMinutes();
             let ongoing = null;
+            let ongoingEnd = 0;
             let nextItem = null;
             let nextStart = Infinity;
 
@@ -929,17 +1131,27 @@ window.pantaudos = function () {
                 if (!range) return;
                 if (nowMins >= range.start && nowMins <= range.end) {
                     ongoing = item;
+                    ongoingEnd = range.end;
                 } else if (range.start > nowMins && range.start < nextStart) {
                     nextStart = range.start;
                     nextItem = item;
                 }
             });
 
-            if (ongoing) return `Berlangsung: ${ongoing.course}`;
+            if (ongoing) {
+                const rem = Math.max(1, ongoingEnd - nowMins);
+                return `Berlangsung: ${ongoing.course} (sisa ${rem} mnt)`;
+            }
             if (nextItem) {
                 const startStr = (nextItem.displayTime || nextItem.time || '').slice(0, 5);
                 const diff = nextStart - nowMins;
-                const eta = diff <= 60 ? ` (${diff} mnt lagi)` : '';
+                let eta = '';
+                if (diff < 60) eta = ` (${diff} mnt lagi)`;
+                else {
+                    const h = Math.floor(diff / 60);
+                    const m = diff % 60;
+                    eta = m > 0 ? ` (${h}j ${m}m lagi)` : ` (${h} jam lagi)`;
+                }
                 return `Berikutnya: ${nextItem.course} • ${startStr}${eta}`;
             }
             return 'Semua kelas hari ini selesai';
@@ -955,7 +1167,7 @@ window.pantaudos = function () {
 
             const events = [];
             weekdays.forEach(dayName => {
-                const items = this.getSchedulesByDay(dayName).filter(i => !i.isMovedAway && !i.isAsyncTask);
+                const items = this.getSchedulesByDay(dayName, true).filter(i => !i.isMovedAway && !i.isAsyncTask);
                 items.forEach(item => {
                     const targetDow = dayMap[dayName];
                     const eventDate = new Date(now);
@@ -1887,11 +2099,12 @@ window.pantaudos = function () {
             });
         },
 
-        getSchedulesByDay(targetDay) {
+        getSchedulesByDay(targetDay, ignoreStatusFilter = false) {
             if (this.scheduleView === 'master') {
                 return this.masterSchedules
                     .filter(s => s.day === targetDay && this.matchesSearch(s))
                     .map(s => ({ ...s, uniqueKey: 'master-' + s.id, displayTime: s.time }))
+                    .filter(s => ignoreStatusFilter || this.matchesScheduleStatusFilter(s))
                     .sort((a, b) => (a.displayTime || '').localeCompare(b.displayTime || ''));
             }
 
@@ -1933,8 +2146,9 @@ window.pantaudos = function () {
                 }
             });
 
-            results.sort((a, b) => (a.displayTime || '').localeCompare(b.displayTime || ''));
-            return results;
+            const filtered = ignoreStatusFilter ? results : results.filter(item => this.matchesScheduleStatusFilter(item));
+            filtered.sort((a, b) => (a.displayTime || '').localeCompare(b.displayTime || ''));
+            return filtered;
         },
 
         formatTaskNotePayload() {
@@ -1949,8 +2163,9 @@ window.pantaudos = function () {
         },
 
         parseTaskNoteMetadata(rawNote) {
+            const _tick = this.currentTimeTick;
             const text = String(rawNote || '').trim();
-            if (!text) return { cleanTaskNote: '', taskDeadlineLabel: 'Minggu Ini', isTaskOverdue: false, taskLink: '' };
+            if (!text) return { cleanTaskNote: '', taskDeadlineLabel: 'Minggu Ini', taskDeadlineMs: Infinity, isTaskOverdue: false, taskUrgency: 'none', taskUrgencyBadge: '', taskLink: '' };
             const kept = [];
             let taskDeadlineRaw = '';
             let taskLink = '';
@@ -1966,12 +2181,31 @@ window.pantaudos = function () {
                 }
             });
             let taskDeadlineLabel = 'Minggu Ini';
+            let taskDeadlineMs = Infinity;
             let isTaskOverdue = false;
+            let taskUrgency = 'none';
+            let taskUrgencyBadge = '';
             if (taskDeadlineRaw) {
                 const dt = new Date(taskDeadlineRaw);
                 if (!isNaN(dt.getTime())) {
+                    taskDeadlineMs = dt.getTime();
                     taskDeadlineLabel = dt.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' WIB';
-                    isTaskOverdue = Date.now() > dt.getTime();
+                    const now = new Date();
+                    const diffMs = taskDeadlineMs - now.getTime();
+                    if (diffMs < 0) {
+                        isTaskOverdue = true;
+                        taskUrgency = 'overdue';
+                        taskUrgencyBadge = 'Terlewat';
+                    } else if (diffMs <= 24 * 60 * 60 * 1000) {
+                        const sameDay = dt.toDateString() === now.toDateString();
+                        taskUrgency = 'today';
+                        taskUrgencyBadge = sameDay ? 'Deadline Hari Ini' : 'Kurang 24 Jam';
+                    } else if (diffMs <= 48 * 60 * 60 * 1000) {
+                        taskUrgency = 'tomorrow';
+                        taskUrgencyBadge = 'Deadline Besok';
+                    } else {
+                        taskUrgency = 'normal';
+                    }
                 } else {
                     taskDeadlineLabel = taskDeadlineRaw;
                 }
@@ -1979,9 +2213,16 @@ window.pantaudos = function () {
             return {
                 cleanTaskNote: kept.join('\n').trim(),
                 taskDeadlineLabel,
+                taskDeadlineMs,
                 isTaskOverdue,
+                taskUrgency,
+                taskUrgencyBadge,
                 taskLink
             };
+        },
+
+        get urgentTasksCount() {
+            return this.getAsyncCourses().filter(t => !this.isTaskDone(t.taskKey) && (t.taskUrgency === 'overdue' || t.taskUrgency === 'today' || t.taskUrgency === 'tomorrow')).length;
         },
 
         getAsyncCourses() {
@@ -1996,12 +2237,21 @@ window.pantaudos = function () {
                         taskKey: `req-${r.id}`,
                         taskNote: meta.cleanTaskNote || rawNote,
                         taskDeadlineLabel: meta.taskDeadlineLabel,
+                        taskDeadlineMs: meta.taskDeadlineMs,
                         isTaskOverdue: meta.isTaskOverdue,
+                        taskUrgency: meta.taskUrgency,
+                        taskUrgencyBadge: meta.taskUrgencyBadge,
                         taskLink: meta.taskLink,
                         isAsyncTask: true,
                         rejectReason: r.reject_reason || r.rejectReason,
                         autoFallback: r.auto_fallback || r.autoFallback
                     };
+                })
+                .sort((a, b) => {
+                    const doneA = this.isTaskDone(a.taskKey) ? 1 : 0;
+                    const doneB = this.isTaskDone(b.taskKey) ? 1 : 0;
+                    if (doneA !== doneB) return doneA - doneB;
+                    return (a.taskDeadlineMs || Infinity) - (b.taskDeadlineMs || Infinity);
                 });
         },
 
@@ -2104,6 +2354,206 @@ window.pantaudos = function () {
 
             this.showFeedback('Sistem Internal', 'Jadwal pengganti, kehadiran, dan pengumuman kelas berhasil diset ulang (agenda pribadi dosen tetap aman).', 'success');
             await this.loadAllData();
+        }
+    };
+};
+
+window.liquidSegment = function (config = {}) {
+    return {
+        pillX: 4,
+        pillW: 0,
+        ready: false,
+        isDragging: false,
+        pointerDown: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        grabOffset: 0,
+        wasDragged: false,
+        _resizeHandler: null,
+
+        getValue() {
+            return typeof config.getValue === 'function' ? config.getValue() : '';
+        },
+
+        setValue(val) {
+            if (typeof config.setValue === 'function') {
+                config.setValue(val);
+            }
+        },
+
+        init() {
+            this._resizeHandler = () => this.syncPill(false);
+            window.addEventListener('resize', this._resizeHandler, { passive: true });
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => this.syncPill(false)).catch(() => {});
+            }
+
+            this.$watch(() => this.getValue(), () => {
+                if (!this.isDragging) {
+                    this.$nextTick(() => this.syncPill(true));
+                }
+            });
+
+            this.$watch('activeMenu', (menu) => {
+                if (menu === 'dashboard') {
+                    this.$nextTick(() => this.syncPill(false));
+                    setTimeout(() => this.syncPill(false), 60);
+                }
+            });
+
+            this.$watch('role', (r) => {
+                if (r !== null) {
+                    this.$nextTick(() => this.syncPill(false));
+                    setTimeout(() => this.syncPill(false), 90);
+                }
+            });
+
+            this.$nextTick(() => this.syncPill(false));
+            setTimeout(() => this.syncPill(false), 90);
+        },
+
+        destroy() {
+            if (this._resizeHandler) {
+                window.removeEventListener('resize', this._resizeHandler);
+                this._resizeHandler = null;
+            }
+        },
+
+        getButtons() {
+            const track = this.$refs?.track;
+            if (!track) return [];
+            return Array.from(track.querySelectorAll('[data-seg-val]'));
+        },
+
+        syncPill(scrollIntoView = false) {
+            const track = this.$refs?.track;
+            if (!track) return;
+            const currentVal = String(this.getValue());
+            const buttons = this.getButtons();
+            const activeBtn = buttons.find((b) => b.dataset.segVal === currentVal) || buttons[0];
+            if (!activeBtn) return;
+
+            const width = activeBtn.offsetWidth;
+            const left = activeBtn.offsetLeft;
+            if (width > 0) {
+                this.pillX = left;
+                this.pillW = width;
+                this.ready = true;
+                if (scrollIntoView && typeof activeBtn.scrollIntoView === 'function') {
+                    try {
+                        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+                    } catch (e) {}
+                }
+            }
+        },
+
+        select(val) {
+            if (this.wasDragged) return;
+            this.setValue(val);
+            this.$nextTick(() => this.syncPill(true));
+        },
+
+        onPointerDown(e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            const track = this.$refs?.track;
+            if (!track) return;
+
+            const rect = track.getBoundingClientRect();
+            const localX = e.clientX - rect.left;
+            const onPill = localX >= this.pillX && localX <= (this.pillX + this.pillW);
+
+            this.pointerDown = true;
+            this.isDragging = false;
+            this.wasDragged = false;
+            this.pointerId = e.pointerId;
+            this.startX = e.clientX;
+            this.startY = e.clientY;
+            this.grabOffset = onPill ? (localX - this.pillX) : (this.pillW / 2);
+        },
+
+        onPointerMove(e) {
+            if (!this.pointerDown || e.pointerId !== this.pointerId) return;
+            const dx = e.clientX - this.startX;
+            const dy = e.clientY - this.startY;
+
+            if (!this.isDragging) {
+                if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+                    this.pointerDown = false;
+                    this.pointerId = null;
+                    return;
+                }
+                if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy)) {
+                    this.isDragging = true;
+                    this.wasDragged = true;
+                    try {
+                        this.$refs?.track?.setPointerCapture?.(e.pointerId);
+                    } catch (err) {}
+                } else {
+                    return;
+                }
+            }
+
+            const track = this.$refs?.track;
+            if (!track) return;
+            const rect = track.getBoundingClientRect();
+            const localX = e.clientX - rect.left;
+            const buttons = this.getButtons();
+            if (!buttons.length) return;
+
+            let targetBtn = buttons.find((b) => localX >= b.offsetLeft && localX <= (b.offsetLeft + b.offsetWidth));
+            if (!targetBtn) {
+                targetBtn = buttons.reduce((nearest, b) => {
+                    const center = b.offsetLeft + b.offsetWidth / 2;
+                    const nearestCenter = nearest.offsetLeft + nearest.offsetWidth / 2;
+                    return Math.abs(localX - center) < Math.abs(localX - nearestCenter) ? b : nearest;
+                }, buttons[0]);
+            }
+
+            if (targetBtn) {
+                const targetW = targetBtn.offsetWidth;
+                if (targetW > 0) this.pillW = targetW;
+                const nextVal = targetBtn.dataset.segVal;
+                if (nextVal !== undefined && nextVal !== String(this.getValue())) {
+                    this.setValue(nextVal);
+                }
+            }
+
+            const minX = 4;
+            const maxX = Math.max(minX, track.clientWidth - this.pillW - 4);
+            this.pillX = Math.min(maxX, Math.max(minX, localX - this.grabOffset));
+
+            const scroller = track.parentElement;
+            if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+                const sRect = scroller.getBoundingClientRect();
+                if (e.clientX > sRect.right - 36) {
+                    scroller.scrollLeft += 12;
+                } else if (e.clientX < sRect.left + 36) {
+                    scroller.scrollLeft -= 12;
+                }
+            }
+        },
+
+        onPointerUp(e) {
+            if (!this.pointerDown || (e && e.pointerId !== this.pointerId)) return;
+            const didDrag = this.isDragging;
+            try {
+                if (this.pointerId !== null) {
+                    this.$refs?.track?.releasePointerCapture?.(this.pointerId);
+                }
+            } catch (err) {}
+
+            this.pointerDown = false;
+            this.isDragging = false;
+            this.pointerId = null;
+
+            if (didDrag) {
+                this.$nextTick(() => this.syncPill(true));
+                setTimeout(() => {
+                    this.wasDragged = false;
+                }, 60);
+            }
         }
     };
 };
