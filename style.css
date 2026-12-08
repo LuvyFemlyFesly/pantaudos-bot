@@ -89,7 +89,7 @@ input[type="datetime-local"] {
 }
 
 .safe-floating-dock {
-    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 .safe-drawer-pb {
@@ -98,17 +98,17 @@ input[type="datetime-local"] {
 
 @media (max-width: 1023px) {
     .safe-main-pb {
-        padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     .safe-floating-btt {
-        bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
-        right: calc(1rem + env(safe-area-inset-right, 0px));
+        bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px)) !important;
+        right: calc(1rem + env(safe-area-inset-right, 0px)) !important;
     }
 
     .safe-toast-pos {
-        bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
-        right: calc(1rem + env(safe-area-inset-right, 0px));
+        bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !important;
+        right: calc(1rem + env(safe-area-inset-right, 0px)) !important;
     }
 }
 
@@ -1065,7 +1065,8 @@ html[data-theme="dark"] .liquid-tap-wave {
 
 /* Unified Draggable & Clickable Liquid Glass Segmented Filter Bar */
 .liquid-segment-track {
-    touch-action: pan-y;
+    isolation: isolate;
+    touch-action: pan-x pan-y;
     user-select: none;
     -webkit-user-select: none;
 }
@@ -1081,7 +1082,7 @@ html[data-theme="dark"] .liquid-tap-wave {
     left: 0;
     border-radius: 9999px;
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
     will-change: transform, width;
     transition:
         transform 0.36s cubic-bezier(0.34, 1.45, 0.64, 1),
@@ -1325,6 +1326,37 @@ html[data-theme="dark"] .liquid-glass-menu {
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.1),
         0 18px 44px rgba(0, 0, 0, 0.6);
+}
+
+/* Force Segment Button Text Above GPU Sliding Pill on iOS Safari */
+.liquid-seg-btn {
+    position: relative;
+    z-index: 10;
+    transform: translateZ(0);
+}
+
+.liquid-seg-active {
+    color: #FFFFFF !important;
+}
+
+/* Liquid Glass Left/Right Scroll Arrows for Filter Bars */
+.liquid-scroll-arrow {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(203, 213, 225, 0.95);
+    color: #1E293B;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    transition: transform 0.16s ease, opacity 0.18s ease, background-color 0.15s ease;
+}
+
+.liquid-scroll-arrow:active {
+    transform: scale(0.92);
+}
+
+html[data-theme="dark"] .liquid-scroll-arrow {
+    background: rgba(30, 41, 59, 0.94);
+    border-color: rgba(100, 116, 139, 0.6);
+    color: #F1F5F9;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
 /* ==========================================================================

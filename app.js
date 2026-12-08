@@ -2372,6 +2372,8 @@ window.liquidSegment = function (config = {}) {
         startY: 0,
         grabOffset: 0,
         wasDragged: false,
+        canScrollLeft: false,
+        canScrollRight: false,
         _resizeHandler: null,
 
         getValue() {
@@ -2385,11 +2387,17 @@ window.liquidSegment = function (config = {}) {
         },
 
         init() {
-            this._resizeHandler = () => this.syncPill(false);
+            this._resizeHandler = () => {
+                this.syncPill(false);
+                this.updateScrollHints();
+            };
             window.addEventListener('resize', this._resizeHandler, { passive: true });
 
             if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(() => this.syncPill(false)).catch(() => {});
+                document.fonts.ready.then(() => {
+                    this.syncPill(false);
+                    this.updateScrollHints();
+                }).catch(() => {});
             }
 
             this.$watch(() => this.getValue(), () => {
@@ -2400,20 +2408,38 @@ window.liquidSegment = function (config = {}) {
 
             this.$watch('activeMenu', (menu) => {
                 if (menu === 'dashboard') {
-                    this.$nextTick(() => this.syncPill(false));
-                    setTimeout(() => this.syncPill(false), 60);
+                    this.$nextTick(() => {
+                        this.syncPill(false);
+                        this.updateScrollHints();
+                    });
+                    setTimeout(() => {
+                        this.syncPill(false);
+                        this.updateScrollHints();
+                    }, 70);
                 }
             });
 
             this.$watch('role', (r) => {
                 if (r !== null) {
-                    this.$nextTick(() => this.syncPill(false));
-                    setTimeout(() => this.syncPill(false), 90);
+                    this.$nextTick(() => {
+                        this.syncPill(false);
+                        this.updateScrollHints();
+                    });
+                    setTimeout(() => {
+                        this.syncPill(false);
+                        this.updateScrollHints();
+                    }, 100);
                 }
             });
 
-            this.$nextTick(() => this.syncPill(false));
-            setTimeout(() => this.syncPill(false), 90);
+            this.$nextTick(() => {
+                this.syncPill(false);
+                this.updateScrollHints();
+            });
+            setTimeout(() => {
+                this.syncPill(false);
+                this.updateScrollHints();
+            }, 100);
         },
 
         destroy() {
@@ -2421,6 +2447,22 @@ window.liquidSegment = function (config = {}) {
                 window.removeEventListener('resize', this._resizeHandler);
                 this._resizeHandler = null;
             }
+        },
+
+        updateScrollHints() {
+            const scroller = this.$refs?.scroller || this.$refs?.track?.parentElement;
+            if (!scroller) return;
+            const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+            this.canScrollLeft = scroller.scrollLeft > 4;
+            this.canScrollRight = maxScroll > 6 && scroller.scrollLeft < (maxScroll - 4);
+        },
+
+        scrollByAmount(direction) {
+            const scroller = this.$refs?.scroller || this.$refs?.track?.parentElement;
+            if (!scroller) return;
+            const step = Math.max(150, Math.round(scroller.clientWidth * 0.6));
+            scroller.scrollBy({ left: direction * step, behavior: 'smooth' });
+            setTimeout(() => this.updateScrollHints(), 280);
         },
 
         getButtons() {
@@ -2446,6 +2488,7 @@ window.liquidSegment = function (config = {}) {
                 if (scrollIntoView && typeof activeBtn.scrollIntoView === 'function') {
                     try {
                         activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+                        setTimeout(() => this.updateScrollHints(), 260);
                     } catch (e) {}
                 }
             }
@@ -2465,6 +2508,12 @@ window.liquidSegment = function (config = {}) {
             const rect = track.getBoundingClientRect();
             const localX = e.clientX - rect.left;
             const onPill = localX >= this.pillX && localX <= (this.pillX + this.pillW);
+
+            // On touchscreens, only drag the pill when finger starts directly on the active pill;
+            // otherwise let native horizontal scroll glide smoothly to hidden days/statuses.
+            if (e.pointerType === 'touch' && !onPill) {
+                return;
+            }
 
             this.pointerDown = true;
             this.isDragging = false;
@@ -2526,13 +2575,15 @@ window.liquidSegment = function (config = {}) {
             const maxX = Math.max(minX, track.clientWidth - this.pillW - 4);
             this.pillX = Math.min(maxX, Math.max(minX, localX - this.grabOffset));
 
-            const scroller = track.parentElement;
+            const scroller = this.$refs?.scroller || track.parentElement;
             if (scroller && scroller.scrollWidth > scroller.clientWidth) {
                 const sRect = scroller.getBoundingClientRect();
                 if (e.clientX > sRect.right - 36) {
                     scroller.scrollLeft += 12;
+                    this.updateScrollHints();
                 } else if (e.clientX < sRect.left + 36) {
                     scroller.scrollLeft -= 12;
+                    this.updateScrollHints();
                 }
             }
         },

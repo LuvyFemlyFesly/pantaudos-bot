@@ -22,12 +22,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=18">
+    <link rel="stylesheet" href="style.css?v=19">
     <script>(function(){function s(t){var m=document.getElementById('theme-color-meta');if(m)m.setAttribute('content',t==='dark'?'#0B1120':'#E8EEF5');}try{if(localStorage.getItem('pantaudos_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');s('dark');}}catch(e){}window.addEventListener('pantaudos-theme',function(e){s(e.detail);});})();</script>
     <script>window.tailwind=window.tailwind||{};window.tailwind.config={theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','sans-serif']},colors:{brand:{navy:'#111622',royal:'#2563EB',royalHover:'#1D4ED8',amber:'#B45309',green:'#047857',neon:'#6EE7B7',red:'#DC2626'}}}}};</script>
     <script defer src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="app.js?v=13"></script>
+    <script defer src="app.js?v=14"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -1102,7 +1102,7 @@
                                         <span>Ekspor</span>
                                         <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0" :class="exportOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
                                     </button>
-                                    <div x-show="exportOpen" x-cloak role="menu" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-95" class="absolute left-0 sm:left-auto sm:right-0 mt-2 w-48 liquid-glass-menu bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-30 space-y-1">
+                                    <div x-show="exportOpen" x-cloak role="menu" x-transition:enter="transition ease-out duration-150 modal-panel-transition" x-transition:enter-start="opacity-0 -translate-y-1 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-95" class="absolute right-0 mt-2 w-48 liquid-glass-menu bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-30 space-y-1">
                                         <button type="button" role="menuitem" @click="exportAttendanceCsv(); exportOpen = false" class="w-full min-h-[40px] px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-700 inline-flex items-center gap-2.5 btn-press cursor-pointer">
                                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                             <span>Rekap .csv</span>
@@ -1127,50 +1127,64 @@
                             </div>
                         </div>
 
-                        <!-- FILTER HARI CEPAT (UNIFIED LIQUID GLASS PILL - KLIK & GESER) -->
-                        <div class="overflow-x-auto pb-1.5 mb-2 custom-scrollbar mobile-scroll-contain" aria-label="Filter hari perkuliahan">
-                            <div x-data="liquidSegment({ getValue: () => selectedDayFilter, setValue: (v) => { selectedDayFilter = v; } })"
-                                 x-ref="track"
-                                 @pointerdown="onPointerDown($event)"
-                                 @pointermove="onPointerMove($event)"
-                                 @pointerup="onPointerUp($event)"
-                                 @pointercancel="onPointerUp($event)"
-                                 :class="isDragging ? 'is-dragging' : ''"
-                                 class="relative inline-flex items-center w-max p-1 liquid-glass-track liquid-segment-track bg-slate-200 rounded-full border border-slate-300"
-                                 role="group" aria-label="Filter hari perkuliahan">
-                                <span aria-hidden="true"
-                                      class="liquid-segment-pill"
-                                      :class="[selectedDayFilter === 'today' ? 'liquid-pill-royal' : 'liquid-pill-slate', isDragging ? 'is-dragging' : '']"
-                                      :style="'transform: translate3d(' + pillX + 'px, 0, 0); width: ' + pillW + 'px; opacity: ' + (ready ? 1 : 0) + ';'"></span>
-                                <button type="button" data-seg-val="all" @click="select('all')" :aria-pressed="selectedDayFilter === 'all'" :class="selectedDayFilter === 'all' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 btn-press cursor-pointer">Semua Hari</button>
-                                <button type="button" data-seg-val="today" @click="select('today')" :aria-pressed="selectedDayFilter === 'today'" :class="selectedDayFilter === 'today' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 btn-press cursor-pointer">Hari Ini (<span x-text="todayDayName"></span>)</button>
-                                <template x-for="d in ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']" :key="'filter-' + d">
-                                    <button type="button" :data-seg-val="d" @click="select(d)" :aria-pressed="selectedDayFilter === d" :class="selectedDayFilter === d ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 btn-press cursor-pointer" x-text="d"></button>
-                                </template>
+                        <!-- FILTER HARI CEPAT (UNIFIED LIQUID GLASS PILL - KLIK, GESER & PANAH) -->
+                        <div x-data="liquidSegment({ getValue: () => selectedDayFilter, setValue: (v) => { selectedDayFilter = v; } })" class="relative mb-2" aria-label="Filter hari perkuliahan">
+                            <button type="button" x-show="canScrollLeft" x-cloak x-transition.opacity @click="scrollByAmount(-1)" aria-label="Geser daftar hari ke kiri" class="liquid-scroll-arrow absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            <div x-ref="scroller" @scroll.passive="updateScrollHints()" class="overflow-x-auto pb-1.5 custom-scrollbar mobile-scroll-contain" :class="(canScrollLeft ? 'pl-10 ' : '') + (canScrollRight ? 'pr-10' : '')">
+                                <div x-ref="track"
+                                     @pointerdown="onPointerDown($event)"
+                                     @pointermove="onPointerMove($event)"
+                                     @pointerup="onPointerUp($event)"
+                                     @pointercancel="onPointerUp($event)"
+                                     :class="isDragging ? 'is-dragging' : ''"
+                                     class="relative inline-flex items-center w-max p-1 liquid-glass-track liquid-segment-track bg-slate-200 rounded-full border border-slate-300"
+                                     role="group" aria-label="Filter hari perkuliahan">
+                                    <span aria-hidden="true"
+                                          class="liquid-segment-pill"
+                                          :class="[selectedDayFilter === 'today' ? 'liquid-pill-royal' : 'liquid-pill-slate', isDragging ? 'is-dragging' : '']"
+                                          :style="'transform: translate3d(' + pillX + 'px, 0, 0); width: ' + pillW + 'px; opacity: ' + (ready ? 1 : 0) + ';'"></span>
+                                    <button type="button" data-seg-val="all" @click="select('all')" :aria-pressed="selectedDayFilter === 'all'" :class="selectedDayFilter === 'all' ? 'liquid-seg-active' : 'text-slate-700 hover:text-slate-900'" class="liquid-seg-btn overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer">Semua Hari</button>
+                                    <button type="button" data-seg-val="today" @click="select('today')" :aria-pressed="selectedDayFilter === 'today'" :class="selectedDayFilter === 'today' ? 'liquid-seg-active' : 'text-slate-700 hover:text-slate-900'" class="liquid-seg-btn overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer">Hari Ini (<span x-text="todayDayName"></span>)</button>
+                                    <template x-for="d in ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']" :key="'filter-' + d">
+                                        <button type="button" :data-seg-val="d" @click="select(d)" :aria-pressed="selectedDayFilter === d" :class="selectedDayFilter === d ? 'liquid-seg-active' : 'text-slate-700 hover:text-slate-900'" class="liquid-seg-btn overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer" x-text="d"></button>
+                                    </template>
+                                </div>
                             </div>
+                            <button type="button" x-show="canScrollRight" x-cloak x-transition.opacity @click="scrollByAmount(1)" aria-label="Geser daftar hari ke kanan" class="liquid-scroll-arrow absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            </button>
                         </div>
 
-                        <!-- FILTER STATUS CEPAT (UNIFIED LIQUID GLASS PILL - KLIK & GESER) -->
-                        <div class="overflow-x-auto pb-1.5 mb-4 custom-scrollbar mobile-scroll-contain no-print" aria-label="Filter status kelas">
-                            <div x-data="liquidSegment({ getValue: () => scheduleStatusFilter, setValue: (v) => setScheduleStatusFilter(v) })"
-                                 x-ref="track"
-                                 @pointerdown="onPointerDown($event)"
-                                 @pointermove="onPointerMove($event)"
-                                 @pointerup="onPointerUp($event)"
-                                 @pointercancel="onPointerUp($event)"
-                                 :class="isDragging ? 'is-dragging' : ''"
-                                 class="relative inline-flex items-center w-max p-1 liquid-glass-track liquid-segment-track bg-slate-200 rounded-full border border-slate-300"
-                                 role="group" aria-label="Filter status kelas">
-                                <span aria-hidden="true"
-                                      class="liquid-segment-pill"
-                                      :class="[scheduleStatusFilter === 'online' || scheduleStatusFilter === 'hadir' ? 'liquid-pill-emerald' : (scheduleStatusFilter === 'rescheduled' ? 'liquid-pill-royal' : (scheduleStatusFilter === 'task' ? 'liquid-pill-purple' : 'liquid-pill-slate')), isDragging ? 'is-dragging' : '']"
-                                      :style="'transform: translate3d(' + pillX + 'px, 0, 0); width: ' + pillW + 'px; opacity: ' + (ready ? 1 : 0) + ';'"></span>
-                                <button type="button" data-seg-val="all" @click="select('all')" :aria-pressed="scheduleStatusFilter === 'all'" :class="scheduleStatusFilter === 'all' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 btn-press cursor-pointer">Semua Status</button>
-                                <button type="button" data-seg-val="online" @click="select('online')" :aria-pressed="scheduleStatusFilter === 'online'" :class="scheduleStatusFilter === 'online' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 btn-press cursor-pointer">Online (GMeet)</button>
-                                <button type="button" data-seg-val="rescheduled" @click="select('rescheduled')" :aria-pressed="scheduleStatusFilter === 'rescheduled'" :class="scheduleStatusFilter === 'rescheduled' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 btn-press cursor-pointer">Pindah Jadwal</button>
-                                <button type="button" data-seg-val="task" @click="select('task')" :aria-pressed="scheduleStatusFilter === 'task'" :class="scheduleStatusFilter === 'task' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 btn-press cursor-pointer">Ada Tugas</button>
-                                <button type="button" data-seg-val="hadir" @click="select('hadir')" :aria-pressed="scheduleStatusFilter === 'hadir'" :class="scheduleStatusFilter === 'hadir' ? 'text-white' : 'text-slate-700 hover:text-slate-900'" class="relative z-10 overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 btn-press cursor-pointer">Dosen Hadir</button>
+                        <!-- FILTER STATUS CEPAT (UNIFIED LIQUID GLASS PILL - KLIK, GESER & PANAH) -->
+                        <div x-data="liquidSegment({ getValue: () => scheduleStatusFilter, setValue: (v) => setScheduleStatusFilter(v) })" class="relative mb-4 no-print" aria-label="Filter status kelas">
+                            <button type="button" x-show="canScrollLeft" x-cloak x-transition.opacity @click="scrollByAmount(-1)" aria-label="Geser daftar status ke kiri" class="liquid-scroll-arrow absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            <div x-ref="scroller" @scroll.passive="updateScrollHints()" class="overflow-x-auto pb-1.5 custom-scrollbar mobile-scroll-contain" :class="(canScrollLeft ? 'pl-10 ' : '') + (canScrollRight ? 'pr-10' : '')">
+                                <div x-ref="track"
+                                     @pointerdown="onPointerDown($event)"
+                                     @pointermove="onPointerMove($event)"
+                                     @pointerup="onPointerUp($event)"
+                                     @pointercancel="onPointerUp($event)"
+                                     :class="isDragging ? 'is-dragging' : ''"
+                                     class="relative inline-flex items-center w-max p-1 liquid-glass-track liquid-segment-track bg-slate-200 rounded-full border border-slate-300"
+                                     role="group" aria-label="Filter status kelas">
+                                    <span aria-hidden="true"
+                                          class="liquid-segment-pill"
+                                          :class="[scheduleStatusFilter === 'online' || scheduleStatusFilter === 'hadir' ? 'liquid-pill-emerald' : (scheduleStatusFilter === 'rescheduled' ? 'liquid-pill-royal' : (scheduleStatusFilter === 'task' ? 'liquid-pill-purple' : 'liquid-pill-slate')), isDragging ? 'is-dragging' : '']"
+                                          :style="'transform: translate3d(' + pillX + 'px, 0, 0); width: ' + pillW + 'px; opacity: ' + (ready ? 1 : 0) + ';'"></span>
+                                    <button type="button" data-seg-val="all" @click="select('all')" :aria-pressed="scheduleStatusFilter === 'all'" :class="scheduleStatusFilter === 'all' ? 'liquid-seg-active' : 'text-slate-700 hover:text-slate-900'" class="liquid-seg-btn overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer">Semua Status</button>
+                                    <button type="button" data-seg-val="online" @click="select('online')" :aria-pressed="scheduleStatusFilter === 'online'" :class="scheduleStatusFilter === 'online' ? 'liquid-seg-active' : 'text-slate-700 hover:text-slate-900'" class="liquid-seg-btn overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer">Online (GMeet)</button>
+                                    <button type="button" data-seg-val="rescheduled" @click="select('rescheduled')" :aria-pressed="scheduleStatusFilter === 'rescheduled'" :class="scheduleStatusFilter === 'rescheduled' ? 'liquid-seg-active' : 'text-slate-700 hover:text-slate-900'" class="liquid-seg-btn overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer">Pindah Jadwal</button>
+                                    <button type="button" data-seg-val="task" @click="select('task')" :aria-pressed="scheduleStatusFilter === 'task'" :class="scheduleStatusFilter === 'task' ? 'liquid-seg-active' : 'text-slate-700 hover:text-slate-900'" class="liquid-seg-btn overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer">Ada Tugas</button>
+                                    <button type="button" data-seg-val="hadir" @click="select('hadir')" :aria-pressed="scheduleStatusFilter === 'hadir'" :class="scheduleStatusFilter === 'hadir' ? 'liquid-seg-active' : 'text-slate-700 hover:text-slate-900'" class="liquid-seg-btn overflow-hidden min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer">Dosen Hadir</button>
+                                </div>
                             </div>
+                            <button type="button" x-show="canScrollRight" x-cloak x-transition.opacity @click="scrollByAmount(1)" aria-label="Geser daftar status ke kanan" class="liquid-scroll-arrow absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            </button>
                         </div>
 
                         <!-- LEGENDA WARNA STATUS (JADWAL TERKINI) -->
@@ -1404,7 +1418,7 @@
             </main>
 
             <!-- FLOATING BACK TO TOP BUTTON -->
-            <button type="button" x-data="{ visible: false }" @pantaudos-scroll.window="visible = ($event.detail > 320)" x-show="visible" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-2 scale-95" @click="document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Kembali ke atas halaman" title="Kembali ke atas" class="fixed bottom-[72px] lg:bottom-6 right-4 lg:right-6 z-30 min-w-[44px] min-h-[44px] px-3 py-2 rounded-full liquid-glass-dark bg-brand-navy hover:bg-slate-800 text-white border border-slate-700 shadow-lg inline-flex items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer back-to-top-btn safe-floating-btt">
+            <button type="button" x-data="{ visible: false }" @pantaudos-scroll.window="visible = ($event.detail > 320)" x-show="visible" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-2 scale-95" @click="document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Kembali ke atas halaman" title="Kembali ke atas" class="fixed lg:bottom-6 right-4 lg:right-6 z-30 min-w-[44px] min-h-[44px] px-3 py-2 rounded-full liquid-glass-dark bg-brand-navy hover:bg-slate-800 text-white border border-slate-700 shadow-lg inline-flex items-center justify-center gap-1.5 text-xs font-bold btn-press cursor-pointer back-to-top-btn safe-floating-btt">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7"/></svg>
                 <span class="hidden sm:inline">Ke Atas</span>
             </button>
