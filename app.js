@@ -194,28 +194,30 @@ window.pantaudos = function () {
                 document.addEventListener('pointerdown', (e) => {
                     const btn = e.target?.closest?.('button, a.btn-press, [role="button"]');
                     if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+                    if (btn.classList.contains('liquid-dock-btn') || btn.classList.contains('liquid-dock-fab') || btn.classList.contains('liquid-quick-tile')) return;
 
                     const rect = btn.getBoundingClientRect();
                     if (!rect.width || !rect.height) return;
-
-                    const computed = window.getComputedStyle(btn);
-                    if (computed.position === 'static') {
-                        btn.classList.add('liquid-tap-host');
-                    }
 
                     const x = e.clientX ? (e.clientX - rect.left) : rect.width / 2;
                     const y = e.clientY ? (e.clientY - rect.top) : rect.height / 2;
                     const size = Math.max(rect.width, rect.height, 44);
 
-                    const wave = document.createElement('span');
-                    wave.className = 'liquid-tap-wave';
-                    wave.setAttribute('aria-hidden', 'true');
-                    wave.style.setProperty('--tap-x', `${x}px`);
-                    wave.style.setProperty('--tap-y', `${y}px`);
-                    wave.style.setProperty('--tap-size', `${size}px`);
+                    requestAnimationFrame(() => {
+                        const computed = window.getComputedStyle(btn);
+                        if (computed.position === 'static') {
+                            btn.classList.add('liquid-tap-host');
+                        }
+                        const wave = document.createElement('span');
+                        wave.className = 'liquid-tap-wave';
+                        wave.setAttribute('aria-hidden', 'true');
+                        wave.style.setProperty('--tap-x', `${x}px`);
+                        wave.style.setProperty('--tap-y', `${y}px`);
+                        wave.style.setProperty('--tap-size', `${size}px`);
 
-                    btn.appendChild(wave);
-                    setTimeout(() => wave.remove(), 550);
+                        btn.appendChild(wave);
+                        setTimeout(() => wave.remove(), 550);
+                    });
                 }, { passive: true });
             } catch (err) {
                 console.warn('Inisialisasi liquid tap gagal:', err);

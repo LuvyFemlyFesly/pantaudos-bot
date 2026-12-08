@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pantaudos-v8';
+const CACHE_NAME = 'pantaudos-v9';
 const APP_SHELL = [
     './',
     './index.html',
-    './style.css?v=16',
-    './app.js?v=12',
+    './style.css?v=17',
+    './app.js?v=13',
     './manifest.json',
     './logo%20unesa%20coy.png'
 ];
