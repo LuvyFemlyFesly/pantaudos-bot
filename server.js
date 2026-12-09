@@ -318,13 +318,13 @@ function setupWeeklyResetCron() {
         try {
             await Promise.all([
                 supabase.from('requests').delete().neq('id', 0),
-                supabase.from('master_schedules').update({ is_hadir: false, attendance_count: 0 }).neq('id', 0)
+                supabase.from('master_schedules').update({ is_hadir: false }).neq('id', 0)
             ]);
             pollVoterChoices.clear();
 
             if (isClientReady) {
                 const resetMsg = `*[RESET OTOMATIS SIKLUS MINGGUAN - PANTAUDOS]*\n\n` +
-                    `Seluruh status jadwal pengganti, tugas mandiri, dan presensi pekan lalu telah direset secara otomatis.\n` +
+                    `Seluruh status jadwal pengganti, tugas mandiri, dan konfirmasi kehadiran dosen pekan lalu telah direset secara otomatis.\n` +
                     `Jadwal perkuliahan S1 SI 2025 C untuk pekan baru kini kembali ke *Jadwal Patokan Reguler*.`;
                 await client.sendMessage(TARGET_GROUP_ID, resetMsg);
             }
@@ -489,7 +489,7 @@ client.on('message', async (msg) => {
             const { data: schedules } = await supabase.from('master_schedules').select('*').order('id');
             let replyMsg = '*[STATUS KEHADIRAN DOSEN]*\n\n';
             (schedules || []).forEach((s, idx) => {
-                const status = s.is_hadir ? `Hadir (${s.attendance_count || 0}/34 Mhs)` : 'Belum Konfirmasi';
+                const status = s.is_hadir ? 'Dosen Hadir' : 'Belum Konfirmasi';
                 replyMsg += `${idx + 1}. *${s.course}*\n   Status: ${status}\n\n`;
             });
             return await msg.reply(replyMsg.trim());

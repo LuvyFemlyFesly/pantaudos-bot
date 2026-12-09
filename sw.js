@@ -1,9 +1,11 @@
-const CACHE_NAME = 'pantaudos-v11';
+const CACHE_NAME = 'pantaudos-v18';
 const APP_SHELL = [
     './',
     './index.html',
-    './style.css?v=19',
-    './app.js?v=14',
+    './style.css?v=25',
+    './js/constants.js?v=1',
+    './js/liquid-segment.js?v=1',
+    './app.js?v=18',
     './manifest.json',
     './logo%20unesa%20coy.png'
 ];
@@ -22,6 +24,18 @@ self.addEventListener('activate', (event) => {
         )
     );
     self.clients.claim();
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+            for (const client of clientsList) {
+                if ('focus' in client) return client.focus();
+            }
+            if (self.clients.openWindow) return self.clients.openWindow('./');
+        })
+    );
 });
 
 self.addEventListener('fetch', (event) => {

@@ -711,7 +711,14 @@ html[data-theme="dark"] .bg-white\/95 {
     background-color: rgba(17, 24, 39, 0.95);
 }
 
+html[data-theme="dark"] .bg-white\/80 {
+    background-color: rgba(17, 24, 39, 0.86);
+}
+
 html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-50\/70,
+html[data-theme="dark"] .bg-slate-50\/80,
+html[data-theme="dark"] .bg-slate-50\/90,
 html[data-theme="dark"] .bg-slate-50\/95,
 html[data-theme="dark"] .bg-slate-100,
 html[data-theme="dark"] .bg-slate-100\/80 {
@@ -761,7 +768,8 @@ html[data-theme="dark"] .summary-card-emerald {
 /* Borders & Dividers */
 html[data-theme="dark"] .border-slate-200,
 html[data-theme="dark"] .sm\:border-slate-200,
-html[data-theme="dark"] .border-slate-200\/80 {
+html[data-theme="dark"] .border-slate-200\/80,
+html[data-theme="dark"] .border-slate-200\/90 {
     border-color: #334155;
 }
 
@@ -787,7 +795,8 @@ html[data-theme="dark"] .text-slate-700 {
     color: #CBD5E1;
 }
 
-html[data-theme="dark"] .text-slate-600 {
+html[data-theme="dark"] .text-slate-600,
+html[data-theme="dark"] .text-slate-500 {
     color: #94A3B8;
 }
 
@@ -798,6 +807,7 @@ html[data-theme="dark"] .text-brand-royal {
 /* Status Tints & Badges (AA >= 4.5:1) */
 html[data-theme="dark"] .bg-blue-50,
 html[data-theme="dark"] .bg-blue-50\/40,
+html[data-theme="dark"] .bg-blue-50\/45,
 html[data-theme="dark"] .bg-blue-50\/50,
 html[data-theme="dark"] .bg-blue-50\/60 {
     background-color: #172554;
@@ -805,7 +815,8 @@ html[data-theme="dark"] .bg-blue-50\/60 {
 
 html[data-theme="dark"] .border-blue-100,
 html[data-theme="dark"] .border-blue-200,
-html[data-theme="dark"] .border-blue-300 {
+html[data-theme="dark"] .border-blue-300,
+html[data-theme="dark"] .hover\:border-blue-300:hover {
     border-color: #1D4ED8;
 }
 
@@ -819,13 +830,20 @@ html[data-theme="dark"] .bg-indigo-50 {
     background-color: #1E1B4B;
 }
 
-html[data-theme="dark"] .text-indigo-800 {
+html[data-theme="dark"] .border-indigo-200 {
+    border-color: #4338CA;
+}
+
+html[data-theme="dark"] .text-indigo-800,
+html[data-theme="dark"] .text-indigo-900 {
     color: #C7D2FE;
 }
 
 html[data-theme="dark"] .bg-emerald-50,
 html[data-theme="dark"] .bg-emerald-50\/20,
-html[data-theme="dark"] .bg-emerald-50\/30 {
+html[data-theme="dark"] .bg-emerald-50\/30,
+html[data-theme="dark"] .bg-emerald-50\/50,
+html[data-theme="dark"] .bg-emerald-50\/80 {
     background-color: #064E3B;
 }
 
@@ -834,6 +852,7 @@ html[data-theme="dark"] .border-emerald-300 {
     border-color: #047857;
 }
 
+html[data-theme="dark"] .text-emerald-600,
 html[data-theme="dark"] .text-emerald-700,
 html[data-theme="dark"] .text-emerald-800,
 html[data-theme="dark"] .text-emerald-900,
@@ -842,7 +861,8 @@ html[data-theme="dark"] .text-emerald-950 {
 }
 
 html[data-theme="dark"] .bg-purple-50,
-html[data-theme="dark"] .bg-purple-50\/30 {
+html[data-theme="dark"] .bg-purple-50\/30,
+html[data-theme="dark"] .bg-purple-50\/75 {
     background-color: #2E1065;
 }
 
@@ -877,10 +897,12 @@ html[data-theme="dark"] .bg-red-100 {
 }
 
 html[data-theme="dark"] .border-red-200,
-html[data-theme="dark"] .border-red-300 {
+html[data-theme="dark"] .border-red-300,
+html[data-theme="dark"] .hover\:border-red-300:hover {
     border-color: #B91C1C;
 }
 
+html[data-theme="dark"] .text-red-600,
 html[data-theme="dark"] .text-red-700,
 html[data-theme="dark"] .text-red-800 {
     color: #FCA5A5;
@@ -905,17 +927,21 @@ html[data-theme="dark"] button.bg-slate-900:hover:not(:disabled) {
 html[data-theme="dark"] .hover\:bg-slate-50:hover,
 html[data-theme="dark"] .hover\:bg-slate-50\/70:hover,
 html[data-theme="dark"] .hover\:bg-slate-100:hover,
-html[data-theme="dark"] .hover\:bg-slate-200\/60:hover {
-    background-color: #1E293B;
+html[data-theme="dark"] .hover\:bg-slate-100\/80:hover,
+html[data-theme="dark"] .hover\:bg-slate-200\/60:hover,
+html[data-theme="dark"] .hover\:bg-slate-200\/70:hover {
+    background-color: #334155;
 }
 
 html[data-theme="dark"] .hover\:bg-blue-50:hover,
 html[data-theme="dark"] .hover\:bg-blue-50\/40:hover,
+html[data-theme="dark"] .hover\:bg-blue-50\/50:hover,
 html[data-theme="dark"] .hover\:bg-blue-100:hover {
     background-color: #1E3A8A;
 }
 
-html[data-theme="dark"] .hover\:bg-red-50:hover {
+html[data-theme="dark"] .hover\:bg-red-50:hover,
+html[data-theme="dark"] .hover\:bg-red-50\/70:hover {
     background-color: #7F1D1D;
 }
 
@@ -1065,6 +1091,7 @@ html[data-theme="dark"] .liquid-tap-wave {
 
 /* Unified Draggable & Clickable Liquid Glass Segmented Filter Bar */
 .liquid-segment-track {
+    position: relative;
     isolation: isolate;
     touch-action: pan-x pan-y;
     user-select: none;
@@ -1132,10 +1159,19 @@ html[data-theme="dark"] .liquid-tap-wave {
         0 4px 14px rgba(126, 34, 206, 0.32);
 }
 
+.liquid-pill-amber {
+    background: linear-gradient(135deg, rgba(180, 83, 9, 0.96) 0%, rgba(146, 64, 14, 0.92) 100%);
+    box-shadow:
+        inset 0 1px 1.2px rgba(255, 255, 255, 0.5),
+        inset 0 -1px 2px rgba(69, 26, 3, 0.28),
+        0 4px 14px rgba(180, 83, 9, 0.32);
+}
+
 .liquid-segment-pill.is-dragging.liquid-pill-royal,
 .liquid-segment-pill.is-dragging.liquid-pill-slate,
 .liquid-segment-pill.is-dragging.liquid-pill-emerald,
-.liquid-segment-pill.is-dragging.liquid-pill-purple {
+.liquid-segment-pill.is-dragging.liquid-pill-purple,
+.liquid-segment-pill.is-dragging.liquid-pill-amber {
     box-shadow:
         inset 0 1.5px 2px rgba(255, 255, 255, 0.68),
         0 8px 20px rgba(37, 99, 235, 0.35);
@@ -1167,6 +1203,38 @@ html[data-theme="dark"] .liquid-pill-purple {
     box-shadow:
         inset 0 1px 1.2px rgba(255, 255, 255, 0.45),
         0 4px 16px rgba(147, 51, 234, 0.4);
+}
+
+html[data-theme="dark"] .liquid-pill-amber {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.94) 0%, rgba(180, 83, 9, 0.9) 100%);
+    box-shadow:
+        inset 0 1px 1.2px rgba(255, 255, 255, 0.45),
+        0 4px 16px rgba(217, 119, 6, 0.4);
+}
+
+/* Spotlight Hero Card (Kelas Aktif / Berikutnya) */
+.spotlight-hero-ongoing {
+    background: linear-gradient(135deg, #FFF5F5 0%, #FFFFFF 60%, #FEF2F2 100%);
+    border-color: #FCA5A5;
+    border-left: 4px solid #DC2626;
+}
+
+.spotlight-hero-upcoming {
+    background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 60%, #F0F9FF 100%);
+    border-color: #93C5FD;
+    border-left: 4px solid #2563EB;
+}
+
+html[data-theme="dark"] .spotlight-hero-ongoing {
+    background: linear-gradient(135deg, rgba(127, 29, 29, 0.38) 0%, #111827 65%, rgba(69, 10, 10, 0.35) 100%);
+    border-color: #B91C1C;
+    border-left: 4px solid #F87171;
+}
+
+html[data-theme="dark"] .spotlight-hero-upcoming {
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.38) 0%, #111827 65%, rgba(23, 37, 84, 0.35) 100%);
+    border-color: #1D4ED8;
+    border-left: 4px solid #60A5FA;
 }
 
 /* Floating Liquid Glass Mobile Dock & Expanding Quick Actions Sheet */
@@ -1357,6 +1425,180 @@ html[data-theme="dark"] .liquid-scroll-arrow {
     border-color: rgba(100, 116, 139, 0.6);
     color: #F1F5F9;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   LIQUID GLASS MODAL ISOLATION & REDESIGNED FORM CONTROLS
+   ========================================================================== */
+.liquid-modal-root {
+    isolation: isolate;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+}
+
+.liquid-modal-backdrop {
+    background: rgba(15, 23, 42, 0.56);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    backdrop-filter: blur(8px) saturate(140%);
+}
+
+html[data-theme="dark"] .liquid-modal-backdrop {
+    background: rgba(2, 6, 23, 0.72);
+}
+
+.liquid-modal-shell {
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid rgba(203, 213, 225, 0.92);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 24px 60px rgba(15, 23, 42, 0.28);
+}
+
+html[data-theme="dark"] .liquid-modal-shell {
+    background: rgba(17, 24, 39, 0.97);
+    border-color: rgba(71, 85, 105, 0.78);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.liquid-modal-header {
+    background: rgba(248, 250, 252, 0.94);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.95);
+}
+
+.liquid-modal-footer {
+    background: rgba(248, 250, 252, 0.95);
+    border-top: 1px solid rgba(226, 232, 240, 0.95);
+    padding-bottom: max(0.875rem, env(safe-area-inset-bottom, 0px));
+}
+
+html[data-theme="dark"] .liquid-modal-header,
+html[data-theme="dark"] .liquid-modal-footer {
+    background: rgba(15, 23, 42, 0.96);
+    border-color: rgba(51, 65, 85, 0.85);
+}
+
+.slot-chip-btn {
+    background: #FFFFFF;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.slot-chip-btn:hover {
+    background: #ECFDF5;
+    border-color: #34D399;
+}
+
+.slot-chip-opt1 {
+    background: #2563EB !important;
+    border-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.slot-chip-opt2 {
+    background: #4F46E5 !important;
+    border-color: #4338CA !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+}
+
+html[data-theme="dark"] .slot-chip-btn {
+    background: rgba(15, 23, 42, 0.85);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #A7F3D0;
+}
+
+html[data-theme="dark"] .slot-chip-btn:hover {
+    background: rgba(6, 78, 59, 0.55);
+    border-color: rgba(52, 211, 153, 0.75);
+}
+
+.quick-time-chip {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.quick-time-chip:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+}
+
+.quick-time-chip.is-active {
+    background: #2563EB !important;
+    border-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .quick-time-chip {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(100, 116, 139, 0.55);
+    color: #E2E8F0;
+}
+
+html[data-theme="dark"] .quick-time-chip:hover {
+    background: rgba(51, 65, 85, 0.95);
+    border-color: rgba(148, 163, 184, 0.7);
+}
+
+.mode-pill-group {
+    background: #E2E8F0;
+    border: 1px solid #CBD5E1;
+}
+
+html[data-theme="dark"] .mode-pill-group {
+    background: rgba(15, 23, 42, 0.9);
+    border-color: rgba(71, 85, 105, 0.75);
+}
+
+.mode-pill-btn {
+    color: #334155;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mode-pill-btn.is-active-offline {
+    background: #111622;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+}
+
+.mode-pill-btn.is-active-online {
+    background: #047857;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(4, 120, 87, 0.25);
+}
+
+html[data-theme="dark"] .mode-pill-btn {
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .mode-pill-btn.is-active-offline {
+    background: #334155;
+    color: #FFFFFF;
+}
+
+/* Announcement Latest Highlight & Sidebar Active Liquid Pill */
+.announcement-card-latest {
+    background: linear-gradient(135deg, rgba(236, 253, 245, 0.85) 0%, rgba(255, 255, 255, 0.96) 100%);
+    border-color: rgba(16, 185, 129, 0.35);
+}
+
+html[data-theme="dark"] .announcement-card-latest {
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.38) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border-color: rgba(52, 211, 153, 0.38);
+}
+
+.sidebar-nav-active {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(147, 197, 253, 0.32);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 6px 18px rgba(37, 99, 235, 0.35);
 }
 
 /* ==========================================================================
